@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Guru;
 use App\Models\KalenderAkademik;
 use App\Models\Kelas;
+use App\Models\Nilai;
 use App\Models\Pengumuman;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
-use App\Models\Absensi;
-use App\Models\Nilai;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -27,13 +27,17 @@ class DashboardController extends Controller
             'tahun_ajaran' => $tahunAktif,
         ];
 
-        // Grafik absensi minggu ini
-        $absensiMingguIni = Absensi::with('detailAbsensis')
-            ->whereBetween('tanggal', [now()->startOfWeek(), now()->endOfWeek()])
-            ->get();
+        // Agregasi kehadiran minggu ini langsung di database (tanpa memuat seluruh model)
+        $absensiCounts = DB::table('detail_absensis')
+            ->join('absensis', 'detail_absensis.absensi_id', '=', 'absensis.id')
+            ->whereBetween('absensis.tanggal', [now()->startOfWeek()->toDateString(), now()->endOfWeek()->toDateString()])
+            ->whereIn('detail_absensis.status', ['hadir', 'alpa'])
+            ->select('detail_absensis.status', DB::raw('COUNT(*) as total'))
+            ->groupBy('detail_absensis.status')
+            ->pluck('total', 'status');
 
-        $totalHadir = $absensiMingguIni->sum(fn ($a) => $a->detailAbsensis->where('status', 'hadir')->count());
-        $totalAlpa = $absensiMingguIni->sum(fn ($a) => $a->detailAbsensis->where('status', 'alpa')->count());
+        $totalHadir = (int) ($absensiCounts['hadir'] ?? 0);
+        $totalAlpa = (int) ($absensiCounts['alpa'] ?? 0);
 
         // Nilai yang belum dikunci per kelas aktif
         $nilaiMenunggu = $tahunAktif

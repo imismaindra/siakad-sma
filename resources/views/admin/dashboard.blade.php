@@ -9,127 +9,80 @@
 <div class="space-y-6 animate-fade-in-up">
 
     {{-- Page Header --}}
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E2E0D8]">
         <div>
-            <h1 class="text-xl sm:text-2xl font-bold font-display text-slate-900 tracking-tight">Ringkasan Operasional Sekolah</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">Ikhtisar data pokok pendidikan, rombongan belajar, presensi, dan status penilaian.</p>
+            <h1 class="text-2xl sm:text-[1.75rem] font-semibold font-display text-[#14233C] tracking-[-0.02em] leading-tight">Ringkasan Operasional Sekolah</h1>
+            <p class="text-xs sm:text-sm text-[#525B6B] mt-1">Ikhtisar data pokok pendidikan, rombongan belajar, presensi, dan status penilaian.</p>
         </div>
         <div class="flex items-center gap-2.5">
             @if($tahunAktif)
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-white shadow-2xs text-xs font-medium text-slate-700">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#E2E0D8] bg-white text-xs font-medium text-[#141B29]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#059669] shrink-0"></span>
                     <span>Tahun Ajaran {{ $tahunAktif->tahun_ajaran }} · Semester {{ $tahunAktif->semester == 'ganjil' ? 'Ganjil' : 'Genap' }}</span>
                 </div>
             @else
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700">
-                    <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#FECACA] bg-[#FEF2F2] text-xs font-medium text-[#991B1B]">
                     <span>Tahun Ajaran Tidak Aktif</span>
                 </div>
             @endif
         </div>
     </div>
 
-    {{-- 4 Core KPI Stat Cards --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-
-        {{-- Siswa Aktif --}}
-        <div class="card p-5 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Siswa Aktif</p>
-                    <p class="mt-2 text-3xl font-extrabold font-display text-slate-900 tabular-nums leading-none">
-                        {{ number_format($stats['total_siswa'], 0, ',', '.') }}
-                    </p>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
-                    </svg>
-                </div>
+    {{-- Ruled Operational Metrics Strip --}}
+    <div class="bg-white border border-[#E2E0D8] rounded-lg grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E2E0D8]">
+        <div class="p-5 flex flex-col justify-between">
+            <div>
+                <p class="text-xs font-medium text-[#525B6B]">Siswa Aktif</p>
+                <p class="mt-2 text-3xl font-semibold font-display text-[#14233C] tabular-nums leading-none">
+                    {{ number_format($stats['total_siswa'], 0, ',', '.') }}
+                </p>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span class="text-slate-500">Terdaftar di rombel</span>
-                <a href="{{ route('admin.siswa.index') }}" class="font-semibold text-blue-600 hover:text-blue-800 transition-colors inline-flex items-center gap-1">
-                    Kelola
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
-                </a>
+            <div class="mt-4 pt-3 border-t border-[#ECEAE3] flex items-center justify-between text-xs">
+                <span class="text-[#525B6B]">Terdaftar di rombel</span>
+                <a href="{{ route('admin.siswa.index') }}" class="font-semibold text-[#14233C] hover:text-[#B45309] transition-colors">Kelola</a>
             </div>
         </div>
 
-        {{-- Guru Aktif --}}
-        <div class="card p-5 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tenaga Pendidik</p>
-                    <p class="mt-2 text-3xl font-extrabold font-display text-slate-900 tabular-nums leading-none">
-                        {{ number_format($stats['total_guru'], 0, ',', '.') }}
-                    </p>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5"/>
-                    </svg>
-                </div>
+        <div class="p-5 flex flex-col justify-between border-l border-[#E2E0D8] lg:border-l-0">
+            <div>
+                <p class="text-xs font-medium text-[#525B6B]">Tenaga Pendidik</p>
+                <p class="mt-2 text-3xl font-semibold font-display text-[#14233C] tabular-nums leading-none">
+                    {{ number_format($stats['total_guru'], 0, ',', '.') }}
+                </p>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span class="text-slate-500">Guru pengampu aktif</span>
-                <a href="{{ route('admin.guru.index') }}" class="font-semibold text-blue-600 hover:text-blue-800 transition-colors inline-flex items-center gap-1">
-                    Kelola
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
-                </a>
+            <div class="mt-4 pt-3 border-t border-[#ECEAE3] flex items-center justify-between text-xs">
+                <span class="text-[#525B6B]">Guru pengampu aktif</span>
+                <a href="{{ route('admin.guru.index') }}" class="font-semibold text-[#14233C] hover:text-[#B45309] transition-colors">Kelola</a>
             </div>
         </div>
 
-        {{-- Rombongan Belajar / Kelas --}}
-        <div class="card p-5 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Rombongan Belajar</p>
-                    <p class="mt-2 text-3xl font-extrabold font-display text-slate-900 tabular-nums leading-none">
-                        {{ number_format($stats['total_kelas'], 0, ',', '.') }}
-                    </p>
-                </div>
-                <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21"/>
-                    </svg>
-                </div>
+        <div class="p-5 flex flex-col justify-between">
+            <div>
+                <p class="text-xs font-medium text-[#525B6B]">Rombongan Belajar</p>
+                <p class="mt-2 text-3xl font-semibold font-display text-[#14233C] tabular-nums leading-none">
+                    {{ number_format($stats['total_kelas'], 0, ',', '.') }}
+                </p>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span class="text-slate-500">Kelas aktif semester ini</span>
-                <a href="{{ route('admin.kelas.index') }}" class="font-semibold text-blue-600 hover:text-blue-800 transition-colors inline-flex items-center gap-1">
-                    Kelola
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
-                </a>
+            <div class="mt-4 pt-3 border-t border-[#ECEAE3] flex items-center justify-between text-xs">
+                <span class="text-[#525B6B]">Kelas semester ini</span>
+                <a href="{{ route('admin.kelas.index') }}" class="font-semibold text-[#14233C] hover:text-[#B45309] transition-colors">Kelola</a>
             </div>
         </div>
 
-        {{-- Status Penilaian --}}
-        <div class="card p-5 flex flex-col justify-between {{ $nilaiMenunggu > 0 ? 'bg-amber-50/40 border-amber-200/80' : '' }}">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <p class="text-[11px] font-bold uppercase tracking-wider {{ $nilaiMenunggu > 0 ? 'text-amber-800' : 'text-slate-500' }}">Status Nilai Rapor</p>
-                    <p class="mt-2 text-3xl font-extrabold font-display {{ $nilaiMenunggu > 0 ? 'text-amber-900' : 'text-slate-900' }} tabular-nums leading-none">
-                        {{ $nilaiMenunggu }}
-                    </p>
-                </div>
-                <div class="w-10 h-10 rounded-lg {{ $nilaiMenunggu > 0 ? 'bg-amber-100 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }} flex items-center justify-center shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
-                    </svg>
-                </div>
+        <div class="p-5 flex flex-col justify-between border-l border-[#E2E0D8] lg:border-l-0 {{ $nilaiMenunggu > 0 ? 'bg-[#FDF8EE]' : '' }}">
+            <div>
+                <p class="text-xs font-medium {{ $nilaiMenunggu > 0 ? 'text-[#92400E]' : 'text-[#525B6B]' }}">Nilai Belum Final</p>
+                <p class="mt-2 text-3xl font-semibold font-display {{ $nilaiMenunggu > 0 ? 'text-[#92400E]' : 'text-[#14233C]' }} tabular-nums leading-none">
+                    {{ $nilaiMenunggu }}
+                </p>
             </div>
-            <div class="mt-4 pt-3 border-t {{ $nilaiMenunggu > 0 ? 'border-amber-200/60' : 'border-slate-100' }} flex items-center justify-between text-xs">
-                <span class="{{ $nilaiMenunggu > 0 ? 'text-amber-700' : 'text-slate-500' }}">
+            <div class="mt-4 pt-3 border-t {{ $nilaiMenunggu > 0 ? 'border-[#EFD59E]' : 'border-[#ECEAE3]' }} flex items-center justify-between text-xs">
+                <span class="{{ $nilaiMenunggu > 0 ? 'text-[#92400E]' : 'text-[#525B6B]' }}">
                     {{ $nilaiMenunggu > 0 ? 'Menunggu finalisasi' : 'Semua nilai final' }}
                 </span>
-                <a href="{{ route('admin.nilai.laporan') }}" class="font-semibold {{ $nilaiMenunggu > 0 ? 'text-amber-800 hover:text-amber-950' : 'text-blue-600 hover:text-blue-800' }} transition-colors inline-flex items-center gap-1">
-                    Laporan
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
-                </a>
+                <a href="{{ route('admin.nilai.laporan') }}" class="font-semibold {{ $nilaiMenunggu > 0 ? 'text-[#92400E] hover:underline' : 'text-[#14233C] hover:text-[#B45309]' }} transition-colors">Laporan</a>
             </div>
         </div>
-
     </div>
 
     {{-- Operational Shortcuts & Attendance Summary --}}

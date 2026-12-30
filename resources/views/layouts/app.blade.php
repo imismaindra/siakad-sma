@@ -10,7 +10,7 @@
     <script defer src="{{ asset('js/alpine.min.js') }}"></script>
     @stack('styles')
 </head>
-<body class="bg-slate-50 text-slate-700 font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-[#F7F6F2] text-[#141B29] font-sans antialiased min-h-screen flex flex-col">
 
     {{-- Sidebar Overlay (Mobile) --}}
     <div id="sidebar-overlay" class="sidebar-overlay"></div>
@@ -19,15 +19,9 @@
     <aside id="sidebar" class="sidebar">
         {{-- School Branding Header --}}
         <div class="sidebar-brand">
-            <span class="w-9 h-9 rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
-                </svg>
-            </span>
             <div class="min-w-0">
-                <p class="text-white font-bold text-sm tracking-tight font-display leading-none">SIAKAD SMA</p>
-                <p class="text-slate-400 text-[11px] truncate mt-1">Portal Akademik Terpadu</p>
+                <p class="text-white font-semibold text-base tracking-tight font-display leading-none">SIAKAD SMA</p>
+                <p class="text-[#99ACCB] text-[11px] truncate mt-1">Portal Akademik Terpadu</p>
             </div>
         </div>
 
@@ -57,17 +51,14 @@
         <div class="sidebar-footer">
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/8 transition-colors duration-150">
-                    <span class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
-                        </svg>
-                        Keluar
-                    </span>
-                    <span class="text-[10px] text-slate-500 font-mono">ESC</span>
+                <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 rounded-md text-xs font-medium text-[#C6D1E3] hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors duration-150 cursor-pointer">
+                    <svg class="w-4 h-4 text-[#99ACCB]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"/>
+                    </svg>
+                    <span>Keluar</span>
                 </button>
             </form>
-            <p class="text-slate-500 text-[10px] mt-2.5 text-center">SIAKAD SMA · Versi 2.0</p>
+            <p class="text-[#99ACCB] text-[10px] mt-2.5 text-center">SIAKAD SMA · Sistem Akademik</p>
         </div>
     </aside>
 
@@ -105,9 +96,10 @@
                     <span>{{ now()->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</span>
                 </div>
 
-                {{-- Notification Bell Dropdown (F6) --}}
+                {{-- Notification Bell Dropdown (F6) — lazy fetch on open to avoid extra request per page --}}
                 <div class="relative inline-block text-left" x-data="{
                     open: false,
+                    loaded: false,
                     unreadCount: {{ auth()->check() ? auth()->user()->unreadNotifications()->count() : 0 }},
                     notifications: [],
                     async fetchNotifications() {
@@ -116,13 +108,14 @@
                             const data = await res.json();
                             this.unreadCount = data.unread_count;
                             this.notifications = data.notifications;
+                            this.loaded = true;
                         } catch (e) {
                             console.error(e);
                         }
                     }
-                }" x-init="fetchNotifications()">
+                }">
                     <button type="button" @click="open = !open; if(open) fetchNotifications();"
-                        class="relative w-9 h-9 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+                        class="relative w-9 h-9 rounded-md border border-[#E2E0D8] text-[#525B6B] hover:text-[#14233C] hover:bg-[#F7F6F2] flex items-center justify-center transition-colors cursor-pointer"
                         aria-label="Lihat Notifikasi">
                         <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
@@ -200,7 +193,7 @@
                     </button>
 
                     {{-- Dropdown Panel --}}
-                    <div id="profile-menu" class="hidden absolute right-0 mt-1.5 w-56 rounded-xl bg-white border border-slate-200 shadow-lg py-1 z-50 origin-top-right transition-all transform opacity-0 scale-95 duration-150">
+                    <div id="profile-menu" class="hidden absolute right-0 mt-1.5 w-56 rounded-lg bg-white border border-[#E2E0D8] shadow-md py-1 z-50">
                         <div class="px-3.5 py-2.5 border-b border-slate-100">
                             <p class="text-[10px] text-slate-400 uppercase font-semibold tracking-wider">Pengguna Aktif</p>
                             <p class="text-xs font-semibold text-slate-900 truncate mt-0.5">{{ auth()->user()->name }}</p>
@@ -267,7 +260,7 @@
         </main>
 
         {{-- Footer --}}
-        <footer class="border-t border-slate-200/80 bg-white/50 text-center py-4 text-xs text-slate-500">
+        <footer class="border-t border-[#E2E0D8] bg-white text-center py-4 text-xs text-[#525B6B]">
             &copy; {{ date('Y') }} SIAKAD SMA · Sistem Informasi Akademik Sekolah Menengah Atas
         </footer>
     </div>

@@ -1,34 +1,40 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
 
-    --color-navy-50: #f0f4f9;
-    --color-navy-100: #e2e8f0;
-    --color-navy-200: #cbd5e1;
-    --color-navy-300: #94a3b8;
-    --color-navy-400: #64748b;
-    --color-navy-500: #1e3a8a;
-    --color-navy-600: #1e3370;
-    --color-navy-700: #172554;
-    --color-navy-800: #0f172a;
-    --color-navy-900: #0b132b;
+    --color-paper: #F7F6F2;
+    --color-surface: #FFFFFF;
+    --color-ink: #141B29;
+    --color-ink-muted: #525B6B;
+    --color-line: #E2E0D8;
+    --color-line-strong: #C9C5B9;
 
-    --color-gold-50: #fffbeb;
-    --color-gold-100: #fef3c7;
-    --color-gold-200: #fde68a;
-    --color-gold-300: #fcd34d;
-    --color-gold-400: #fbbf24;
-    --color-gold-500: #f59e0b;
-    --color-gold-600: #d97706;
-    --color-gold-700: #b45309;
-    --color-gold-800: #92400e;
-    --color-gold-900: #78350f;
+    --color-navy-50: #F2F5F9;
+    --color-navy-100: #E3E9F2;
+    --color-navy-200: #C6D1E3;
+    --color-navy-300: #99ACCB;
+    --color-navy-400: #667FA8;
+    --color-navy-500: #1D3557;
+    --color-navy-600: #182C49;
+    --color-navy-700: #14233C;
+    --color-navy-800: #0F1B2E;
+    --color-navy-900: #0B1423;
+
+    --color-gold-50: #FDF8EE;
+    --color-gold-100: #F8EBD0;
+    --color-gold-200: #EFD59E;
+    --color-gold-300: #E3BA65;
+    --color-gold-400: #D49A32;
+    --color-gold-500: #B45309;
+    --color-gold-600: #92400E;
+    --color-gold-700: #78350F;
+    --color-gold-800: #5C280C;
+    --color-gold-900: #451E0A;
 }
 
 /* ===================== BASE ===================== */
@@ -41,48 +47,50 @@ html {
 }
 
 body {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #f8fafc;
-    color: #1e293b;
+    background-color: #F7F6F2;
+    color: #141B29;
 }
 
 /* ===================== SCROLLBAR ===================== */
 ::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
 }
 ::-webkit-scrollbar-track {
     background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 4px;
+    background: #C9C5B9;
+    border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    background: #9EA3AE;
 }
 
-/* ===================== ANIMATIONS ===================== */
-@keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
+/* ===================== MOTION (SUBTLE, GPU-ONLY) ===================== */
 @keyframes fadeIn {
     from { opacity: 0; }
     to   { opacity: 1; }
 }
 
-.animate-fade-in-up  { animation: fadeInUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.animate-fade-in     { animation: fadeIn 0.2s ease-out forwards; }
+.animate-fade-in-up { animation: fadeIn 0.18s ease-out forwards; }
+.animate-fade-in    { animation: fadeIn 0.18s ease-out forwards; }
 
-/* ===================== DOCKED INSTITUTIONAL SIDEBAR ===================== */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .animate-fade-in-up,
+    .animate-fade-in { animation: none; }
+}
+
+/* ===================== INSTITUTIONAL SIDEBAR ===================== */
 .sidebar {
-    width: 260px;
+    width: 256px;
     height: 100vh;
     height: 100dvh;
-    background: #0b132b;
+    background: #14233C;
     position: fixed;
     top: 0;
     left: 0;
@@ -96,101 +104,95 @@ body {
 }
 
 .sidebar-brand {
-    padding: 1.15rem 1.25rem 1.05rem;
+    padding: 1.1rem 1.25rem 1rem;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     flex-shrink: 0;
 }
 
 .sidebar-nav {
     flex: 1;
-    padding: 0.85rem 0.75rem;
+    padding: 0.75rem;
     overflow-y: auto;
 }
 
 .sidebar-section-label {
     font-size: 0.68rem;
-    font-weight: 700;
+    font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.09em;
-    color: #64748b;
-    padding: 0.85rem 0.65rem 0.35rem;
+    letter-spacing: 0.08em;
+    color: #99ACCB;
+    padding: 0.9rem 0.65rem 0.3rem;
 }
 
 .sidebar-link {
     display: flex;
     align-items: center;
     gap: 0.7rem;
-    padding: 0.55rem 0.75rem;
-    border-radius: 0.5rem;
-    color: #94a3b8;
+    padding: 0.52rem 0.7rem;
+    border-radius: 0.375rem;
+    color: #C6D1E3;
     font-size: 0.825rem;
     font-weight: 500;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    transition: color 0.12s ease, background-color 0.12s ease;
     text-decoration: none;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
 }
 
 .sidebar-link:hover {
-    background: rgba(255, 255, 255, 0.06);
-    color: #ffffff;
-}
-
-.sidebar-link:active {
-    transform: scale(0.99);
+    background: rgba(255, 255, 255, 0.07);
+    color: #FFFFFF;
 }
 
 .sidebar-link.active {
-    background: #2563eb;
-    color: #ffffff;
+    background: #FFFFFF;
+    color: #14233C;
     font-weight: 600;
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.2);
 }
 
 .sidebar-link svg {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
     flex-shrink: 0;
-    color: #64748b;
-    transition: color 0.15s ease;
+    color: #99ACCB;
+    transition: color 0.12s ease;
 }
 
 .sidebar-link:hover svg {
-    color: #e2e8f0;
+    color: #FFFFFF;
 }
 
 .sidebar-link.active svg {
-    color: #ffffff;
+    color: #B45309;
 }
 
 .sidebar-footer {
-    padding: 0.85rem 0.85rem 1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 0.85rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     flex-shrink: 0;
 }
 
 /* ===================== MAIN CONTENT ===================== */
 .main-content {
-    margin-left: 260px;
+    margin-left: 256px;
     min-height: 100vh;
-    background: #f8fafc;
+    min-height: 100dvh;
+    background: #F7F6F2;
     display: flex;
     flex-direction: column;
     transition: margin-left 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ===================== ANCHORED TOPBAR ===================== */
+/* ===================== SOLID ANCHORED TOPBAR ===================== */
 .topbar {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border-bottom: 1px solid #e2e8f0;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E0D8;
     position: sticky;
     top: 0;
     z-index: 30;
-    height: 64px;
+    height: 60px;
     display: flex;
     align-items: center;
     padding: 0 1.5rem;
@@ -199,53 +201,51 @@ body {
 
 /* ===================== STAT CARDS ===================== */
 .stat-card {
-    background: #ffffff;
-    border-radius: 0.75rem;
+    background: #FFFFFF;
+    border-radius: 0.5rem;
     padding: 1.25rem;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    border: 1px solid #E2E0D8;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    transition: border-color 0.15s ease;
 }
 
 .stat-card:hover {
-    border-color: #cbd5e1;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    border-color: #C9C5B9;
 }
 
 /* ===================== BUTTONS ===================== */
 .btn-primary {
-    background: #1e3a8a;
-    color: #ffffff;
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
+    background: #14233C;
+    color: #FFFFFF;
+    padding: 0.52rem 1rem;
+    border-radius: 0.375rem;
     font-size: 0.85rem;
     font-weight: 600;
-    border: 1px solid transparent;
+    border: 1px solid #14233C;
     cursor: pointer;
     transition: background-color 0.15s ease, transform 0.1s ease;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
     text-decoration: none;
     line-height: 1.25rem;
 }
 
 .btn-primary:hover {
-    background: #172554;
+    background: #1D3557;
 }
 
 .btn-primary:active {
-    transform: scale(0.98);
+    transform: translateY(1px);
 }
 
 .btn-gold {
-    background: #d97706;
-    color: #ffffff;
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
+    background: #B45309;
+    color: #FFFFFF;
+    padding: 0.52rem 1rem;
+    border-radius: 0.375rem;
     font-size: 0.85rem;
     font-weight: 600;
     border: 1px solid transparent;
@@ -253,23 +253,23 @@ body {
     transition: background-color 0.15s ease;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
     text-decoration: none;
 }
 
 .btn-gold:hover {
-    background: #b45309;
+    background: #92400E;
 }
 
 .btn-gold:active {
-    transform: scale(0.98);
+    transform: translateY(1px);
 }
 
 .btn-danger {
-    background: #ef4444;
-    color: #ffffff;
+    background: #B91C1C;
+    color: #FFFFFF;
     padding: 0.5rem 0.875rem;
-    border-radius: 0.5rem;
+    border-radius: 0.375rem;
     font-size: 0.8rem;
     font-weight: 600;
     border: 1px solid transparent;
@@ -282,44 +282,43 @@ body {
 }
 
 .btn-danger:hover {
-    background: #dc2626;
+    background: #991B1B;
 }
 
 .btn-danger:active {
-    transform: scale(0.98);
+    transform: translateY(1px);
 }
 
 .btn-secondary {
-    background: #ffffff;
-    color: #334155;
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
+    background: #FFFFFF;
+    color: #141B29;
+    padding: 0.52rem 1rem;
+    border-radius: 0.375rem;
     font-size: 0.85rem;
     font-weight: 600;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #C9C5B9;
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
     text-decoration: none;
     line-height: 1.25rem;
 }
 
 .btn-secondary:hover {
-    background: #f8fafc;
-    border-color: #cbd5e1;
-    color: #0f172a;
+    background: #F7F6F2;
+    border-color: #9EA3AE;
 }
 
 .btn-secondary:active {
-    transform: scale(0.98);
+    transform: translateY(1px);
 }
 
 .btn-sm {
-    padding: 0.375rem 0.75rem !important;
+    padding: 0.35rem 0.7rem !important;
     font-size: 0.775rem !important;
-    border-radius: 0.375rem !important;
+    border-radius: 0.3rem !important;
 }
 
 /* ===================== FORM ELEMENTS ===================== */
@@ -327,59 +326,57 @@ body {
     display: block;
     font-size: 0.78rem;
     font-weight: 600;
-    color: #334155;
+    color: #141B29;
     margin-bottom: 0.35rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
 }
 
 .form-input {
     width: 100%;
-    padding: 0.55rem 0.85rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.5rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #C9C5B9;
+    border-radius: 0.375rem;
     font-size: 0.875rem;
-    color: #0f172a;
-    background: #ffffff;
+    color: #141B29;
+    background: #FFFFFF;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
     outline: none;
 }
 
 .form-input:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    border-color: #14233C;
+    box-shadow: 0 0 0 3px rgba(20, 35, 60, 0.12);
 }
 
 .form-input.error {
-    border-color: #ef4444;
+    border-color: #B91C1C;
 }
 
 .form-select {
     width: 100%;
-    padding: 0.55rem 0.85rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.5rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #C9C5B9;
+    border-radius: 0.375rem;
     font-size: 0.875rem;
-    color: #0f172a;
-    background: #ffffff;
+    color: #141B29;
+    background: #FFFFFF;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
     outline: none;
     cursor: pointer;
 }
 
 .form-select:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    border-color: #14233C;
+    box-shadow: 0 0 0 3px rgba(20, 35, 60, 0.12);
 }
 
 .form-textarea {
     width: 100%;
-    padding: 0.55rem 0.85rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.5rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #C9C5B9;
+    border-radius: 0.375rem;
     font-size: 0.875rem;
-    color: #0f172a;
-    background: #ffffff;
+    color: #141B29;
+    background: #FFFFFF;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
     outline: none;
     resize: vertical;
@@ -387,22 +384,21 @@ body {
 }
 
 .form-textarea:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    border-color: #14233C;
+    box-shadow: 0 0 0 3px rgba(20, 35, 60, 0.12);
 }
 
 /* ===================== CARDS ===================== */
 .card {
-    background: #ffffff;
-    border-radius: 0.75rem;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+    background: #FFFFFF;
+    border-radius: 0.5rem;
+    border: 1px solid #E2E0D8;
     overflow: hidden;
 }
 
 .card-header {
-    padding: 0.95rem 1.25rem;
-    border-bottom: 1px solid #f1f5f9;
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid #ECEAE3;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -423,28 +419,28 @@ body {
 }
 
 .data-table thead th {
-    background: #f8fafc;
-    padding: 0.75rem 1rem;
+    background: #F7F6F2;
+    padding: 0.7rem 1rem;
     text-align: left;
     font-size: 0.72rem;
-    font-weight: 700;
-    color: #475569;
+    font-weight: 600;
+    color: #525B6B;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    border-bottom: 1px solid #e2e8f0;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid #E2E0D8;
     white-space: nowrap;
 }
 
 .data-table tbody td {
-    padding: 0.85rem 1rem;
+    padding: 0.8rem 1rem;
     font-size: 0.85rem;
-    color: #1e293b;
-    border-bottom: 1px solid #f1f5f9;
+    color: #141B29;
+    border-bottom: 1px solid #ECEAE3;
     vertical-align: middle;
 }
 
 .data-table tbody tr:hover {
-    background: #f8fafc;
+    background: #FAFAF7;
 }
 
 .data-table tbody tr:last-child td {
@@ -455,38 +451,36 @@ body {
 .badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.6rem;
-    border-radius: 9999px;
-    font-size: 0.725rem;
+    gap: 0.3rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.72rem;
     font-weight: 600;
     line-height: 1rem;
-    letter-spacing: 0.02em;
     border: 1px solid transparent;
     white-space: nowrap;
-    transition: all 0.15s ease;
 }
 
 /* --- GENDER BADGES --- */
 .badge-gender-l,
 .badge-laki {
-    background: #f0f7ff;
-    color: #0369a1;
-    border-color: #bae6fd;
+    background: #F2F5F9;
+    color: #1D3557;
+    border-color: #C6D1E3;
 }
 .badge-gender-p,
 .badge-perempuan {
-    background: #fff1f2;
-    color: #be123c;
-    border-color: #fecdd3;
+    background: #FDF2F4;
+    color: #9F1239;
+    border-color: #F6CFD7;
 }
 
 /* --- STATUS BADGES --- */
 .badge-status-aktif,
 .badge-aktif {
-    background: #ecfdf5;
-    color: #047857;
-    border-color: #a7f3d0;
+    background: #ECFDF5;
+    color: #065F46;
+    border-color: #A7F3D0;
 }
 .badge-status-aktif::before,
 .badge-aktif::before {
@@ -495,16 +489,15 @@ body {
     width: 6px;
     height: 6px;
     border-radius: 9999px;
-    background-color: #10b981;
-    box-shadow: 0 0 0 1px #a7f3d0;
+    background-color: #059669;
 }
 .badge-status-tidak-aktif,
 .badge-status-nonaktif,
 .badge-nonaktif,
 .badge-tidak-aktif {
-    background: #f1f5f9;
-    color: #475569;
-    border-color: #cbd5e1;
+    background: #F3F2EE;
+    color: #525B6B;
+    border-color: #D9D6CC;
 }
 .badge-status-tidak-aktif::before,
 .badge-status-nonaktif::before,
@@ -515,60 +508,60 @@ body {
     width: 6px;
     height: 6px;
     border-radius: 9999px;
-    background-color: #94a3b8;
+    background-color: #8A909B;
 }
 
 /* --- PRESENSI BADGES --- */
 .badge-absen-hadir,
 .absensi-status-hadir {
-    background: #ecfdf5;
-    color: #047857;
-    border-color: #a7f3d0;
-    font-weight: 700;
+    background: #ECFDF5;
+    color: #065F46;
+    border-color: #A7F3D0;
+    font-weight: 600;
 }
 .badge-absen-sakit,
 .absensi-status-sakit {
-    background: #eff6ff;
-    color: #1d4ed8;
-    border-color: #bfdbfe;
-    font-weight: 700;
+    background: #F2F5F9;
+    color: #1D3557;
+    border-color: #C6D1E3;
+    font-weight: 600;
 }
 .badge-absen-izin,
 .absensi-status-izin {
-    background: #fffbeb;
-    color: #b45309;
-    border-color: #fde68a;
-    font-weight: 700;
+    background: #FDF8EE;
+    color: #92400E;
+    border-color: #EFD59E;
+    font-weight: 600;
 }
 .badge-absen-alpa,
 .absensi-status-alpa {
-    background: #fef2f2;
-    color: #b91c1c;
-    border-color: #fecaca;
-    font-weight: 700;
+    background: #FEF2F2;
+    color: #991B1B;
+    border-color: #FECACA;
+    font-weight: 600;
 }
 
-.badge-success { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
-.badge-danger  { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-.badge-warning { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-.badge-info    { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
-.badge-gray    { background: #f8fafc; color: #475569; border-color: #e2e8f0; }
-.badge-purple  { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
-.badge-navy    { background: #eff6ff; color: #1e3a8a; border-color: #dbeafe; }
-.badge-gold    { background: #fefce8; color: #a16207; border-color: #fef08a; }
-.badge-blue    { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
-.badge-green   { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
-.badge-red     { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-.badge-slate   { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+.badge-success { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+.badge-danger  { background: #FEF2F2; color: #991B1B; border-color: #FECACA; }
+.badge-warning { background: #FDF8EE; color: #92400E; border-color: #EFD59E; }
+.badge-info    { background: #F2F5F9; color: #1D3557; border-color: #C6D1E3; }
+.badge-gray    { background: #F3F2EE; color: #525B6B; border-color: #D9D6CC; }
+.badge-purple  { background: #F5F3FF; color: #5B21B6; border-color: #DDD6FE; }
+.badge-navy    { background: #F2F5F9; color: #14233C; border-color: #C6D1E3; }
+.badge-gold    { background: #FDF8EE; color: #92400E; border-color: #EFD59E; }
+.badge-blue    { background: #F2F5F9; color: #1D3557; border-color: #C6D1E3; }
+.badge-green   { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
+.badge-red     { background: #FEF2F2; color: #991B1B; border-color: #FECACA; }
+.badge-slate   { background: #F3F2EE; color: #525B6B; border-color: #D9D6CC; }
 
 /* ===================== ALERT / FLASH ===================== */
 .flash-success {
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    border-left: 4px solid #16a34a;
-    color: #166534;
-    padding: 0.85rem 1rem;
-    border-radius: 0.5rem;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    border-left: 3px solid #059669;
+    color: #065F46;
+    padding: 0.8rem 1rem;
+    border-radius: 0.375rem;
     font-size: 0.85rem;
     font-weight: 500;
     display: flex;
@@ -577,12 +570,12 @@ body {
     margin-bottom: 1.25rem;
 }
 .flash-error {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    border-left: 4px solid #dc2626;
-    color: #991b1b;
-    padding: 0.85rem 1rem;
-    border-radius: 0.5rem;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    border-left: 3px solid #B91C1C;
+    color: #991B1B;
+    padding: 0.8rem 1rem;
+    border-radius: 0.375rem;
     font-size: 0.85rem;
     font-weight: 500;
     display: flex;
@@ -591,12 +584,12 @@ body {
     margin-bottom: 1.25rem;
 }
 .flash-info {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    border-left: 4px solid #2563eb;
-    color: #1e40af;
-    padding: 0.85rem 1rem;
-    border-radius: 0.5rem;
+    background: #F2F5F9;
+    border: 1px solid #C6D1E3;
+    border-left: 3px solid #14233C;
+    color: #14233C;
+    padding: 0.8rem 1rem;
+    border-radius: 0.375rem;
     font-size: 0.85rem;
     font-weight: 500;
     display: flex;
@@ -613,16 +606,17 @@ body {
     margin-bottom: 1.5rem;
 }
 .page-title {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #0f172a;
-    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: #141B29;
+    font-family: var(--font-display);
     letter-spacing: -0.02em;
+    line-height: 1.2;
 }
 .page-subtitle {
     font-size: 0.875rem;
-    color: #64748b;
-    margin-top: 0.2rem;
+    color: #525B6B;
+    margin-top: 0.25rem;
 }
 
 /* ===================== MOBILE SIDEBAR ===================== */
@@ -632,7 +626,7 @@ body {
     }
     .sidebar.open {
         transform: translateX(0);
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 20px 25px -5px rgba(15, 27, 46, 0.28);
     }
     .main-content {
         margin-left: 0;
@@ -644,9 +638,7 @@ body {
         display: none;
         position: fixed;
         inset: 0;
-        background: rgba(15, 23, 42, 0.6);
-        backdrop-filter: blur(2px);
-        -webkit-backdrop-filter: blur(2px);
+        background: rgba(11, 20, 35, 0.55);
         z-index: 39;
     }
     .sidebar-overlay.active {
@@ -660,48 +652,48 @@ body {
 }
 
 /* ===================== ABSENSI SPECIFIC ===================== */
-.absensi-status-hadir  { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-.absensi-status-sakit  { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-.absensi-status-izin   { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
-.absensi-status-alpa   { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.absensi-status-hadir  { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+.absensi-status-sakit  { background: #F2F5F9; color: #1D3557; border: 1px solid #C6D1E3; }
+.absensi-status-izin   { background: #FDF8EE; color: #92400E; border: 1px solid #EFD59E; }
+.absensi-status-alpa   { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
 
 /* ===================== LOADING SKELETON ===================== */
 .skeleton {
-    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
+    background: #ECEAE3;
     border-radius: 0.375rem;
-}
-@keyframes shimmer {
-    0%   { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
 }
 
 /* ===================== NILAI / GRADE COLORS ===================== */
-.grade-a { color: #16a34a; font-weight: 700; }
-.grade-b { color: #2563eb; font-weight: 700; }
-.grade-c { color: #d97706; font-weight: 700; }
-.grade-d { color: #ea580c; font-weight: 700; }
-.grade-e { color: #dc2626; font-weight: 700; }
-.tuntas   { color: #16a34a; }
-.tidak-tuntas { color: #dc2626; }
+.grade-a { color: #065F46; font-weight: 700; }
+.grade-b { color: #1D3557; font-weight: 700; }
+.grade-c { color: #B45309; font-weight: 700; }
+.grade-d { color: #C2410C; font-weight: 700; }
+.grade-e { color: #991B1B; font-weight: 700; }
+.tuntas   { color: #065F46; }
+.tidak-tuntas { color: #991B1B; }
 
 /* ===================== PROFILE AVATAR ===================== */
 .avatar {
-    border-radius: 50%;
+    border-radius: 0.375rem;
     object-fit: cover;
     display: inline-block;
 }
 .avatar-placeholder {
-    border-radius: 50%;
+    border-radius: 0.375rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
-    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-    background: #1e3a8a;
-    color: #ffffff;
+    font-weight: 600;
+    font-family: var(--font-sans);
+    background: #14233C;
+    color: #FFFFFF;
     flex-shrink: 0;
+}
+
+/* Accessible focus indicator */
+:focus-visible {
+    outline: 2px solid #B45309;
+    outline-offset: 2px;
 }
 
 /* Print styles for PDF-like pages */
