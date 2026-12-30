@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'SIAKAD SMA') - {{ config('app.name') }}</title>
     <meta name="description" content="@yield('meta-description', 'Sistem Informasi Akademik SMA')">
@@ -13,22 +14,17 @@
     <script defer src="{{ asset('js/alpine.min.js') }}"></script>
     @stack('styles')
 </head>
-<body class="bg-[#F4F6F9] text-[#0B1220] font-sans antialiased min-h-screen flex flex-col">
+<body class="portal-shell text-[#0B1220] font-sans antialiased min-h-screen flex flex-col">
+    <a href="#portal-content" class="siakad-skip">Lewati ke konten utama</a>
+    @php($roleLabel = \App\Enums\UserRole::tryFrom(auth()->user()->role)?->label() ?? auth()->user()->role)
 
     {{-- Sidebar Overlay (Mobile) --}}
     <div id="sidebar-overlay" class="sidebar-overlay"></div>
 
     {{-- ===================== INSTITUTIONAL SIDEBAR ===================== --}}
     <aside id="sidebar" class="sidebar">
-        {{-- School Branding Header --}}
         <div class="sidebar-brand">
-            <span class="w-8 h-8 rounded-lg bg-[#1D4ED8] text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0">
-                SM
-            </span>
-            <div class="min-w-0">
-                <p class="text-white font-bold text-sm tracking-tight font-display leading-none">SIAKAD SMA</p>
-                <p class="text-[#7E8CA3] text-[11px] truncate mt-1">Portal Akademik Terpadu</p>
-            </div>
+            <x-siakad-brand :href="route('home')" />
         </div>
 
         {{-- Active User Snapshot --}}
@@ -43,13 +39,13 @@
                 @endif
                 <div class="min-w-0 flex-1">
                     <p class="text-white text-xs font-semibold truncate leading-tight">{{ auth()->user()->name }}</p>
-                    <p class="text-blue-300 text-[10.5px] font-medium capitalize mt-0.5">{{ auth()->user()->role }}</p>
+                    <p class="text-[#c6d6c8] text-[10.5px] font-medium capitalize mt-0.5">{{ $roleLabel }}</p>
                 </div>
             </div>
         </div>
 
         {{-- Navigation Menu --}}
-        <nav class="sidebar-nav">
+        <nav class="sidebar-nav" aria-label="Navigasi portal">
             @yield('sidebar-nav')
         </nav>
 
@@ -64,7 +60,6 @@
                     <span>Keluar</span>
                 </button>
             </form>
-            <p class="text-[#99ACCB] text-[10px] mt-2.5 text-center">SIAKAD SMA · Sistem Akademik</p>
         </div>
     </aside>
 
@@ -75,7 +70,7 @@
         <header class="topbar">
             <div class="flex items-center gap-3">
                 {{-- Mobile menu button --}}
-                <button id="sidebar-toggle" class="lg:hidden w-9 h-9 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors" aria-label="Buka Menu">
+                <button id="sidebar-toggle" class="lg:hidden w-9 h-9 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors" aria-label="Buka menu portal" aria-controls="sidebar" aria-expanded="false">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
                     </svg>
@@ -134,7 +129,7 @@
 
                     {{-- Dropdown Panel --}}
                     <div x-show="open" @click.outside="open = false" x-cloak
-                        class="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white border border-slate-200/80 shadow-xl py-2 z-50 origin-top-right transition-all transform"
+                        class="absolute right-0 mt-2 w-[min(20rem,calc(100vw-5rem))] sm:w-96 rounded-2xl bg-white border border-slate-200/80 shadow-xl py-2 z-50 origin-top-right transition-all transform"
                         x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
                         x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95">
                         
@@ -204,7 +199,7 @@
                             <p class="text-[10px] text-slate-400 uppercase font-semibold tracking-wider">Pengguna Aktif</p>
                             <p class="text-xs font-semibold text-slate-900 truncate mt-0.5">{{ auth()->user()->name }}</p>
                             <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 capitalize">
-                                {{ auth()->user()->role }}
+                                {{ $roleLabel }}
                             </span>
                         </div>
 
@@ -232,7 +227,7 @@
         </header>
 
         {{-- Page Content Container --}}
-        <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl w-full mx-auto">
+        <main id="portal-content" tabindex="-1" class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl w-full mx-auto">
 
             {{-- Flash Messages --}}
             @if(session('success'))

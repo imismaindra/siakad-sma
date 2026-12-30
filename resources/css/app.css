@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './siakad-public.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -108,7 +109,8 @@ body {
     width: 260px;
     height: 100vh;
     height: 100dvh;
-    background: #0B1220;
+    background: var(--siakad-green);
+    color: #f4f7ef;
     position: fixed;
     top: 0;
     left: 0;
@@ -141,7 +143,7 @@ body {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #7E8CA3;
+    color: #afc4b5;
     padding: 0.9rem 0.65rem 0.35rem;
 }
 
@@ -151,7 +153,7 @@ body {
     gap: 0.7rem;
     padding: 0.56rem 0.75rem;
     border-radius: 0.5rem;
-    color: #B4C0D3;
+    color: #d9e4d9;
     font-size: 0.835rem;
     font-weight: 500;
     transition: color 0.15s ease, background-color 0.15s ease;
@@ -165,8 +167,8 @@ body {
 }
 
 .sidebar-link.active {
-    background: #1D4ED8;
-    color: #FFFFFF;
+    background: var(--siakad-lime);
+    color: var(--siakad-ink);
     font-weight: 600;
 }
 
@@ -174,13 +176,13 @@ body {
     width: 17px;
     height: 17px;
     flex-shrink: 0;
-    color: #7E8CA3;
+    color: #afc4b5;
     transition: color 0.15s ease;
 }
 
 .sidebar-link:hover svg,
 .sidebar-link.active svg {
-    color: #FFFFFF;
+    color: inherit;
 }
 
 .sidebar-footer {
@@ -194,7 +196,7 @@ body {
     margin-left: 260px;
     min-height: 100vh;
     min-height: 100dvh;
-    background: #F4F6F9;
+    background: #f4f6f1;
     display: flex;
     flex-direction: column;
     transition: margin-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -203,7 +205,7 @@ body {
 /* ===================== ANCHORED TOPBAR ===================== */
 .topbar {
     background: #FFFFFF;
-    border-bottom: 1px solid #E2E8F0;
+    border-bottom: 1px solid var(--siakad-line);
     position: sticky;
     top: 0;
     z-index: 30;

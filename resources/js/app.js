@@ -4,20 +4,22 @@ document.addEventListener('DOMContentLoaded', function () {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebar-overlay');
 
-    const closeSidebar = () => {
-        if (sidebar) sidebar.classList.remove('open');
-        if (overlay) overlay.classList.remove('active');
+    const setSidebarOpen = (open) => {
+        sidebar?.classList.toggle('open', open);
+        overlay?.classList.toggle('active', open);
+        sidebarToggle?.setAttribute('aria-expanded', String(open));
+        sidebarToggle?.setAttribute('aria-label', open ? 'Tutup menu portal' : 'Buka menu portal');
     };
 
     if (sidebarToggle && sidebar) {
-        sidebarToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('open');
-            if (overlay) overlay.classList.toggle('active');
+        sidebarToggle.addEventListener('click', () => setSidebarOpen(!sidebar.classList.contains('open')));
+        overlay?.addEventListener('click', () => setSidebarOpen(false));
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && sidebar.classList.contains('open')) {
+                setSidebarOpen(false);
+                sidebarToggle.focus();
+            }
         });
-    }
-
-    if (overlay) {
-        overlay.addEventListener('click', closeSidebar);
     }
 
     // Profile Dropdown Toggle
@@ -58,7 +60,6 @@ document.addEventListener('DOMContentLoaded', function () {
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
                 hideMenu();
-                closeSidebar();
             }
         });
     }
@@ -142,3 +143,54 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+
+const publicMenu = document.querySelector('[data-public-menu]');
+if (publicMenu) {
+    const navigation = document.getElementById(publicMenu.getAttribute('aria-controls'));
+    const mobileLayout = window.matchMedia('(max-width: 45rem)');
+    const showNavigation = (open) => {
+        navigation.toggleAttribute('data-open', open);
+        publicMenu.setAttribute('aria-expanded', String(open));
+        publicMenu.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+    };
+
+    navigation.setAttribute('data-menu-ready', '');
+    publicMenu.setAttribute('data-menu-ready', '');
+    publicMenu.addEventListener('click', () => showNavigation(!navigation.hasAttribute('data-open')));
+    navigation.addEventListener('click', (event) => {
+        if (mobileLayout.matches && event.target.closest('a')) {
+            showNavigation(false);
+            publicMenu.focus({ preventScroll: true });
+        }
+    });
+    mobileLayout.addEventListener('change', () => showNavigation(false));
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && navigation.hasAttribute('data-open')) {
+            showNavigation(false);
+            publicMenu.focus();
+        }
+    });
+}
+
+const loginForm = document.querySelector('[data-login-form]');
+if (loginForm) {
+    const password = loginForm.elements.password;
+    const togglePassword = loginForm.querySelector('[data-password-toggle]');
+    togglePassword.hidden = false;
+    togglePassword.addEventListener('click', () => {
+        const show = password.type === 'password';
+        password.type = show ? 'text' : 'password';
+        togglePassword.textContent = show ? 'Sembunyikan' : 'Lihat';
+    });
+
+    const demo = document.getElementById('demo');
+    demo.addEventListener('click', (event) => {
+        const account = event.target.closest('[data-demo-email]');
+        if (!account) return;
+
+        loginForm.elements.email.value = account.dataset.demoEmail;
+        password.value = account.dataset.demoPassword;
+        document.getElementById('demo-help').textContent = 'Akun demo ' + account.textContent + ' sudah diisi. Klik Masuk untuk melanjutkan.';
+        loginForm.querySelector('[type="submit"]').focus();
+    });
+}
