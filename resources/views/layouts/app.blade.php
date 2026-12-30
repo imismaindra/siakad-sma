@@ -6,11 +6,14 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'SIAKAD SMA') - {{ config('app.name') }}</title>
     <meta name="description" content="@yield('meta-description', 'Sistem Informasi Akademik SMA')">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script defer src="{{ asset('js/alpine.min.js') }}"></script>
     @stack('styles')
 </head>
-<body class="bg-[#F7F6F2] text-[#141B29] font-sans antialiased min-h-screen flex flex-col">
+<body class="bg-[#F4F6F9] text-[#0B1220] font-sans antialiased min-h-screen flex flex-col">
 
     {{-- Sidebar Overlay (Mobile) --}}
     <div id="sidebar-overlay" class="sidebar-overlay"></div>
@@ -19,9 +22,12 @@
     <aside id="sidebar" class="sidebar">
         {{-- School Branding Header --}}
         <div class="sidebar-brand">
+            <span class="w-8 h-8 rounded-lg bg-[#1D4ED8] text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0">
+                SM
+            </span>
             <div class="min-w-0">
-                <p class="text-white font-semibold text-base tracking-tight font-display leading-none">SIAKAD SMA</p>
-                <p class="text-[#99ACCB] text-[11px] truncate mt-1">Portal Akademik Terpadu</p>
+                <p class="text-white font-bold text-sm tracking-tight font-display leading-none">SIAKAD SMA</p>
+                <p class="text-[#7E8CA3] text-[11px] truncate mt-1">Portal Akademik Terpadu</p>
             </div>
         </div>
 
@@ -115,7 +121,7 @@
                     }
                 }">
                     <button type="button" @click="open = !open; if(open) fetchNotifications();"
-                        class="relative w-9 h-9 rounded-md border border-[#E2E0D8] text-[#525B6B] hover:text-[#14233C] hover:bg-[#F7F6F2] flex items-center justify-center transition-colors cursor-pointer"
+                        class="relative w-9 h-9 rounded-lg border border-[#E2E8F0] text-[#4B5565] hover:text-[#0B1220] hover:bg-[#F4F6F9] flex items-center justify-center transition-colors cursor-pointer"
                         aria-label="Lihat Notifikasi">
                         <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/>
@@ -193,7 +199,7 @@
                     </button>
 
                     {{-- Dropdown Panel --}}
-                    <div id="profile-menu" class="hidden absolute right-0 mt-1.5 w-56 rounded-lg bg-white border border-[#E2E0D8] shadow-md py-1 z-50">
+                    <div id="profile-menu" class="hidden absolute right-0 mt-1.5 w-56 rounded-xl bg-white border border-[#E2E8F0] shadow-lg py-1 z-50">
                         <div class="px-3.5 py-2.5 border-b border-slate-100">
                             <p class="text-[10px] text-slate-400 uppercase font-semibold tracking-wider">Pengguna Aktif</p>
                             <p class="text-xs font-semibold text-slate-900 truncate mt-0.5">{{ auth()->user()->name }}</p>
@@ -260,7 +266,7 @@
         </main>
 
         {{-- Footer --}}
-        <footer class="border-t border-[#E2E0D8] bg-white text-center py-4 text-xs text-[#525B6B]">
+        <footer class="border-t border-[#E2E8F0] bg-white text-center py-4 text-xs text-[#4B5565]">
             &copy; {{ date('Y') }} SIAKAD SMA · Sistem Informasi Akademik Sekolah Menengah Atas
         </footer>
     </div>

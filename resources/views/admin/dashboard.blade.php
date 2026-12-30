@@ -9,19 +9,19 @@
 <div class="space-y-6 animate-fade-in-up">
 
     {{-- Page Header --}}
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E2E0D8]">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
         <div>
-            <h1 class="text-2xl sm:text-[1.75rem] font-semibold font-display text-[#14233C] tracking-[-0.02em] leading-tight">Ringkasan Operasional Sekolah</h1>
-            <p class="text-xs sm:text-sm text-[#525B6B] mt-1">Ikhtisar data pokok pendidikan, rombongan belajar, presensi, dan status penilaian.</p>
+            <h1 class="text-2xl sm:text-[1.75rem] font-bold font-display text-[#0B1220] tracking-[-0.025em] leading-tight">Ringkasan Operasional Sekolah</h1>
+            <p class="text-xs sm:text-sm text-[#4B5565] mt-1">Ikhtisar data pokok pendidikan, rombongan belajar, presensi, dan status penilaian.</p>
         </div>
         <div class="flex items-center gap-2.5">
             @if($tahunAktif)
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#E2E0D8] bg-white text-xs font-medium text-[#141B29]">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs font-semibold text-[#0B1220]">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#059669] shrink-0"></span>
                     <span>Tahun Ajaran {{ $tahunAktif->tahun_ajaran }} · Semester {{ $tahunAktif->semester == 'ganjil' ? 'Ganjil' : 'Genap' }}</span>
                 </div>
             @else
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-[#FECACA] bg-[#FEF2F2] text-xs font-medium text-[#991B1B]">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-xs font-semibold text-[#B91C1C]">
                     <span>Tahun Ajaran Tidak Aktif</span>
                 </div>
             @endif
@@ -29,58 +29,58 @@
     </div>
 
     {{-- Ruled Operational Metrics Strip --}}
-    <div class="bg-white border border-[#E2E0D8] rounded-lg grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E2E0D8]">
+    <div class="bg-white border border-[#E2E8F0] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E2E8F0] overflow-hidden">
         <div class="p-5 flex flex-col justify-between">
             <div>
-                <p class="text-xs font-medium text-[#525B6B]">Siswa Aktif</p>
-                <p class="mt-2 text-3xl font-semibold font-display text-[#14233C] tabular-nums leading-none">
+                <p class="text-xs font-semibold text-[#4B5565]">Siswa Aktif</p>
+                <p class="mt-2 text-3xl font-extrabold font-display text-[#0B1220] tabular-nums leading-none">
                     {{ number_format($stats['total_siswa'], 0, ',', '.') }}
                 </p>
             </div>
-            <div class="mt-4 pt-3 border-t border-[#ECEAE3] flex items-center justify-between text-xs">
-                <span class="text-[#525B6B]">Terdaftar di rombel</span>
-                <a href="{{ route('admin.siswa.index') }}" class="font-semibold text-[#14233C] hover:text-[#B45309] transition-colors">Kelola</a>
+            <div class="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
+                <span class="text-[#4B5565]">Terdaftar di rombel</span>
+                <a href="{{ route('admin.siswa.index') }}" class="font-semibold text-[#1D4ED8] hover:text-[#1E40AF] transition-colors">Kelola</a>
             </div>
         </div>
 
-        <div class="p-5 flex flex-col justify-between border-l border-[#E2E0D8] lg:border-l-0">
+        <div class="p-5 flex flex-col justify-between border-l border-[#E2E8F0] lg:border-l-0">
             <div>
-                <p class="text-xs font-medium text-[#525B6B]">Tenaga Pendidik</p>
-                <p class="mt-2 text-3xl font-semibold font-display text-[#14233C] tabular-nums leading-none">
+                <p class="text-xs font-semibold text-[#4B5565]">Tenaga Pendidik</p>
+                <p class="mt-2 text-3xl font-extrabold font-display text-[#0B1220] tabular-nums leading-none">
                     {{ number_format($stats['total_guru'], 0, ',', '.') }}
                 </p>
             </div>
-            <div class="mt-4 pt-3 border-t border-[#ECEAE3] flex items-center justify-between text-xs">
-                <span class="text-[#525B6B]">Guru pengampu aktif</span>
-                <a href="{{ route('admin.guru.index') }}" class="font-semibold text-[#14233C] hover:text-[#B45309] transition-colors">Kelola</a>
+            <div class="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
+                <span class="text-[#4B5565]">Guru pengampu aktif</span>
+                <a href="{{ route('admin.guru.index') }}" class="font-semibold text-[#1D4ED8] hover:text-[#1E40AF] transition-colors">Kelola</a>
             </div>
         </div>
 
         <div class="p-5 flex flex-col justify-between">
             <div>
-                <p class="text-xs font-medium text-[#525B6B]">Rombongan Belajar</p>
-                <p class="mt-2 text-3xl font-semibold font-display text-[#14233C] tabular-nums leading-none">
+                <p class="text-xs font-semibold text-[#4B5565]">Rombongan Belajar</p>
+                <p class="mt-2 text-3xl font-extrabold font-display text-[#0B1220] tabular-nums leading-none">
                     {{ number_format($stats['total_kelas'], 0, ',', '.') }}
                 </p>
             </div>
-            <div class="mt-4 pt-3 border-t border-[#ECEAE3] flex items-center justify-between text-xs">
-                <span class="text-[#525B6B]">Kelas semester ini</span>
-                <a href="{{ route('admin.kelas.index') }}" class="font-semibold text-[#14233C] hover:text-[#B45309] transition-colors">Kelola</a>
+            <div class="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
+                <span class="text-[#4B5565]">Kelas semester ini</span>
+                <a href="{{ route('admin.kelas.index') }}" class="font-semibold text-[#1D4ED8] hover:text-[#1E40AF] transition-colors">Kelola</a>
             </div>
         </div>
 
-        <div class="p-5 flex flex-col justify-between border-l border-[#E2E0D8] lg:border-l-0 {{ $nilaiMenunggu > 0 ? 'bg-[#FDF8EE]' : '' }}">
+        <div class="p-5 flex flex-col justify-between border-l border-[#E2E8F0] lg:border-l-0 {{ $nilaiMenunggu > 0 ? 'bg-[#FFFBEB]' : '' }}">
             <div>
-                <p class="text-xs font-medium {{ $nilaiMenunggu > 0 ? 'text-[#92400E]' : 'text-[#525B6B]' }}">Nilai Belum Final</p>
-                <p class="mt-2 text-3xl font-semibold font-display {{ $nilaiMenunggu > 0 ? 'text-[#92400E]' : 'text-[#14233C]' }} tabular-nums leading-none">
+                <p class="text-xs font-semibold {{ $nilaiMenunggu > 0 ? 'text-[#B45309]' : 'text-[#4B5565]' }}">Nilai Belum Final</p>
+                <p class="mt-2 text-3xl font-extrabold font-display {{ $nilaiMenunggu > 0 ? 'text-[#92400E]' : 'text-[#0B1220]' }} tabular-nums leading-none">
                     {{ $nilaiMenunggu }}
                 </p>
             </div>
-            <div class="mt-4 pt-3 border-t {{ $nilaiMenunggu > 0 ? 'border-[#EFD59E]' : 'border-[#ECEAE3]' }} flex items-center justify-between text-xs">
-                <span class="{{ $nilaiMenunggu > 0 ? 'text-[#92400E]' : 'text-[#525B6B]' }}">
+            <div class="mt-4 pt-3 border-t {{ $nilaiMenunggu > 0 ? 'border-[#FDE68A]' : 'border-[#F1F5F9]' }} flex items-center justify-between text-xs">
+                <span class="{{ $nilaiMenunggu > 0 ? 'text-[#B45309]' : 'text-[#4B5565]' }}">
                     {{ $nilaiMenunggu > 0 ? 'Menunggu finalisasi' : 'Semua nilai final' }}
                 </span>
-                <a href="{{ route('admin.nilai.laporan') }}" class="font-semibold {{ $nilaiMenunggu > 0 ? 'text-[#92400E] hover:underline' : 'text-[#14233C] hover:text-[#B45309]' }} transition-colors">Laporan</a>
+                <a href="{{ route('admin.nilai.laporan') }}" class="font-semibold {{ $nilaiMenunggu > 0 ? 'text-[#92400E] hover:underline' : 'text-[#1D4ED8] hover:text-[#1E40AF]' }} transition-colors">Laporan</a>
             </div>
         </div>
     </div>
