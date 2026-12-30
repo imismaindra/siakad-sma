@@ -7,6 +7,7 @@ use App\Models\Absensi;
 use App\Models\JadwalPelajaran;
 use App\Models\KalenderAkademik;
 use App\Models\Pengumuman;
+use App\Models\SesiAbsensiQr;
 use App\Models\TahunAjaran;
 use Illuminate\Support\Facades\Auth;
 
@@ -46,12 +47,23 @@ class DashboardGuruController extends Controller
                 ->get();
         }
 
-        // Kelas yang belum input absensi hari ini
-        $belumAbsen = collect($jadwalHariIni)->filter(function ($jadwal) {
-            return ! Absensi::where('jadwal_pelajaran_id', $jadwal->id)
-                ->whereDate('tanggal', today())
-                ->exists();
-        });
+        $jadwalIds = collect($jadwalHariIni)->pluck('id');
+        $presensiHariIni = Absensi::whereIn('jadwal_pelajaran_id', $jadwalIds)
+            ->whereDate('tanggal', today())
+            ->orderBy('id')
+            ->get()
+            ->unique('jadwal_pelajaran_id')
+            ->keyBy('jadwal_pelajaran_id');
+        $sesiQrHariIni = SesiAbsensiQr::whereIn('jadwal_pelajaran_id', $jadwalIds)
+            ->whereDate('tanggal', today())
+            ->where('status', 'aktif')
+            ->orderBy('id')
+            ->get()
+            ->unique('jadwal_pelajaran_id')
+            ->keyBy('jadwal_pelajaran_id');
+        $belumAbsen = collect($jadwalHariIni)->reject(
+            fn (JadwalPelajaran $jadwal) => $presensiHariIni->has($jadwal->id)
+        );
 
         // Statistik bulan ini
         $totalSesiMengajar = Absensi::where('guru_id', $guru->id)
@@ -76,6 +88,8 @@ class DashboardGuruController extends Controller
             'tahunAktif',
             'jadwalHariIni',
             'belumAbsen',
+            'presensiHariIni',
+            'sesiQrHariIni',
             'totalSesiMengajar',
             'pengumumans',
             'upcomingEvents'

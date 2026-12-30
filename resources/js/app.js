@@ -12,12 +12,21 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     if (sidebarToggle && sidebar) {
-        sidebarToggle.addEventListener('click', () => setSidebarOpen(!sidebar.classList.contains('open')));
-        overlay?.addEventListener('click', () => setSidebarOpen(false));
+        const closeSidebar = () => {
+            setSidebarOpen(false);
+            sidebarToggle.focus();
+        };
+
+        sidebarToggle.addEventListener('click', () => {
+            const open = !sidebar.classList.contains('open');
+            setSidebarOpen(open);
+            if (open) (sidebar.querySelector('.sidebar-link.active') ?? sidebar.querySelector('a'))?.focus();
+        });
+        overlay?.addEventListener('click', closeSidebar);
+        window.matchMedia('(min-width: 64rem)').addEventListener('change', () => setSidebarOpen(false));
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && sidebar.classList.contains('open')) {
-                setSidebarOpen(false);
-                sidebarToggle.focus();
+                closeSidebar();
             }
         });
     }

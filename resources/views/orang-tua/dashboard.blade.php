@@ -1,62 +1,31 @@
 @extends('layouts.orang-tua')
 
-@section('title', 'Dashboard Monitoring Anak')
+@section('title', 'Dashboard Orang Tua')
 @section('breadcrumb-parent', 'Utama')
 @section('breadcrumb-current', 'Dashboard')
 
 @section('orang-tua-content')
-<div class="space-y-6 animate-fade-in-up">
+<div class="role-dashboard">
 
-    {{-- Child Selector & Active Banner (F4-02 & F4-04) --}}
-    @include('orang-tua._anak_selector')
+    <x-dashboard.intro role="Portal orang tua" :heading="$activeSiswa->nama_lengkap">
+        <p>
+            Kelas {{ $activeSiswa->kelas?->nama_kelas ?? 'belum ditentukan' }} · NIS {{ $activeSiswa->nis }}
+            @if($activeSiswa->pivot?->hubungan)
+                · {{ match ($activeSiswa->pivot->hubungan) { 'ayah' => 'Ayah', 'ibu' => 'Ibu', default => 'Wali murid' } }}
+            @endif
+            @if($activeSiswa->kelas?->waliKelas)
+                <span class="dash-student-teacher">Wali kelas {{ $activeSiswa->kelas->waliKelas->name }}</span>
+            @endif
+        </p>
+        <x-slot:actions>
+            @include('orang-tua._switch_anak')
+            @if($siswas->count() === 1)
+                <a class="dash-button dash-button-accent" href="{{ route('orang-tua.nilai') }}"><x-siakad-icon name="report" /> Lihat nilai anak</a>
+            @endif
+        </x-slot:actions>
+    </x-dashboard.intro>
 
-    {{-- Attendance Stat Cards --}}
-    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        {{-- Tingkat Hadir --}}
-        <div class="card p-4 col-span-2 sm:col-span-1 flex flex-col justify-between">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tingkat Hadir</p>
-            <div class="mt-2">
-                <p class="text-2xl font-extrabold font-display text-blue-700 tabular-nums leading-none">{{ $attendanceStats['persen'] }}%</p>
-                <p class="text-[11px] text-slate-400 mt-1">dari {{ $attendanceStats['total'] }} total sesi</p>
-            </div>
-        </div>
-
-        {{-- Hadir --}}
-        <div class="card p-4 flex flex-col justify-between">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Hadir</p>
-            <div class="mt-2">
-                <p class="text-2xl font-extrabold font-display text-emerald-700 tabular-nums leading-none">{{ $attendanceStats['hadir'] }}</p>
-                <p class="text-[11px] text-slate-400 mt-1">sesi tepat waktu</p>
-            </div>
-        </div>
-
-        {{-- Sakit --}}
-        <div class="card p-4 flex flex-col justify-between">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Sakit</p>
-            <div class="mt-2">
-                <p class="text-2xl font-extrabold font-display text-blue-600 tabular-nums leading-none">{{ $attendanceStats['sakit'] }}</p>
-                <p class="text-[11px] text-slate-400 mt-1">dengan surat dokter</p>
-            </div>
-        </div>
-
-        {{-- Izin --}}
-        <div class="card p-4 flex flex-col justify-between">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Izin</p>
-            <div class="mt-2">
-                <p class="text-2xl font-extrabold font-display text-amber-600 tabular-nums leading-none">{{ $attendanceStats['izin'] }}</p>
-                <p class="text-[11px] text-slate-400 mt-1">izin orang tua</p>
-            </div>
-        </div>
-
-        {{-- Alpa --}}
-        <div class="card p-4 flex flex-col justify-between">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Alpa</p>
-            <div class="mt-2">
-                <p class="text-2xl font-extrabold font-display text-rose-600 tabular-nums leading-none">{{ $attendanceStats['alpa'] }}</p>
-                <p class="text-[11px] text-slate-400 mt-1">tanpa keterangan</p>
-            </div>
-        </div>
-    </div>
+    <x-dashboard.attendance :stats="$attendanceStats" :href="route('orang-tua.absensi')" description="Seluruh catatan kehadiran anak" />
 
     {{-- Main Content Grid --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -64,51 +33,21 @@
         {{-- Kolom Kiri: Jadwal Hari Ini & Ringkasan Nilai (8 Kolom) --}}
         <div class="lg:col-span-8 space-y-6">
 
-            {{-- Jadwal Hari Ini --}}
-            <div class="card">
-                <div class="card-header">
-                    <div>
-                        <h2 class="text-sm font-bold font-display text-slate-900 tracking-tight flex items-center gap-2">
-                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
-                            <span>Jadwal Pelajaran Hari Ini ({{ $todayIndo }})</span>
-                        </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Mata pelajaran kelas {{ $activeSiswa->kelas?->nama_kelas ?? '-' }}</p>
-                    </div>
-                    <a href="{{ route('orang-tua.jadwal') }}" class="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors">
-                        Lihat Mingguan
-                    </a>
+            <section class="card dash-schedule" aria-labelledby="agenda-anak">
+                <div class="dash-panel-header">
+                    <div><h2 id="agenda-anak">Jadwal anak hari ini</h2><p>{{ $todayIndo }}</p></div>
+                    <a href="{{ route('orang-tua.jadwal') }}" class="dash-link">Jadwal mingguan <x-siakad-icon name="arrow" /></a>
                 </div>
-
-                <div class="p-4">
-                    @if($todaySchedule->isEmpty())
-                        <div class="p-8 text-center bg-slate-50 rounded-lg border border-dashed border-slate-200">
-                            <svg class="w-8 h-8 text-slate-300 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
-                            <p class="text-xs font-medium text-slate-500">Tidak ada jadwal pelajaran untuk hari ini.</p>
-                        </div>
-                    @else
-                        <div class="space-y-2.5">
-                            @foreach($todaySchedule as $jadwal)
-                                <div class="p-3 rounded-lg border border-slate-200/80 bg-slate-50/40 hover:bg-white hover:border-slate-300 transition-colors flex items-center justify-between gap-3">
-                                    <div class="flex items-center gap-3">
-                                        <div class="px-2 py-1 rounded bg-blue-50 text-blue-700 text-xs font-mono font-bold shrink-0 border border-blue-200">
-                                            {{ \Carbon\Carbon::parse($jadwal->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($jadwal->jam_selesai)->format('H:i') }}
-                                        </div>
-                                        <div>
-                                            <h3 class="text-xs font-bold text-slate-900">{{ $jadwal->mataPelajaran->nama_pelajaran ?? $jadwal->mataPelajaran->nama }}</h3>
-                                            <p class="text-[11px] text-slate-500 mt-0.5">Guru: {{ $jadwal->guru->nama_lengkap ?? '-' }} · Ruang: {{ $jadwal->ruangan ?? 'Kelas' }}</p>
-                                        </div>
-                                    </div>
-                                    <span class="badge badge-gray text-[10px] font-mono">Aktif</span>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-            </div>
+                @if($todaySchedule->isNotEmpty())
+                    <ol class="dash-agenda">
+                        @foreach($todaySchedule as $lesson)
+                            <x-dashboard.lesson :$lesson :context="$lesson->guru?->nama_lengkap ?? 'Guru belum ditentukan'" />
+                        @endforeach
+                    </ol>
+                @else
+                    <x-dashboard.empty>Tidak ada jadwal pelajaran hari ini.</x-dashboard.empty>
+                @endif
+            </section>
 
             {{-- Perkembangan Nilai Akademik --}}
             <div class="card">

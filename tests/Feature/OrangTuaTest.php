@@ -159,8 +159,8 @@ class OrangTuaTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSeeText($child->nama_lengkap);
-        $response->assertSeeText('Tingkat Hadir');
-        $response->assertSeeText('Jadwal Pelajaran Hari Ini');
+        $response->assertSeeText('Tingkat hadir');
+        $response->assertSeeText('Jadwal anak hari ini');
         $response->assertSeeText('Perkembangan Nilai Akademik');
     }
 

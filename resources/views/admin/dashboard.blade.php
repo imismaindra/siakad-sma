@@ -6,145 +6,48 @@
 @section('breadcrumb-current', 'Dashboard')
 
 @section('admin-content')
-<div class="space-y-6 animate-fade-in-up">
+<div class="role-dashboard">
 
-    {{-- Page Header --}}
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
-        <div>
-            <h1 class="text-2xl sm:text-[1.75rem] font-bold font-display text-[#0B1220] tracking-[-0.025em] leading-tight">Ringkasan Operasional Sekolah</h1>
-            <p class="text-xs sm:text-sm text-[#4B5565] mt-1">Ikhtisar data pokok pendidikan, rombongan belajar, presensi, dan status penilaian.</p>
-        </div>
-        <div class="flex items-center gap-2.5">
-            @if($tahunAktif)
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs font-semibold text-[#0B1220]">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#059669] shrink-0"></span>
-                    <span>Tahun Ajaran {{ $tahunAktif->tahun_ajaran }} · Semester {{ $tahunAktif->semester == 'ganjil' ? 'Ganjil' : 'Genap' }}</span>
-                </div>
-            @else
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-xs font-semibold text-[#B91C1C]">
-                    <span>Tahun Ajaran Tidak Aktif</span>
-                </div>
-            @endif
-        </div>
-    </div>
+    <x-dashboard.intro role="Administrasi sekolah" heading="Ringkasan operasional" :term="$tahunAktif?->nama_lengkap ?? 'Belum ada tahun ajaran aktif'">
+        <p>Pantau data sekolah, kehadiran, dan nilai yang perlu difinalisasi.</p>
+        <x-slot:actions>
+            <a class="dash-button dash-button-accent" href="{{ route('admin.nilai.laporan') }}"><x-siakad-icon name="report" /> Laporan nilai</a>
+        </x-slot:actions>
+    </x-dashboard.intro>
 
-    {{-- Ruled Operational Metrics Strip --}}
-    <div class="bg-white border border-[#E2E8F0] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E2E8F0] overflow-hidden">
-        <div class="p-5 flex flex-col justify-between">
-            <div>
-                <p class="text-xs font-semibold text-[#4B5565]">Siswa Aktif</p>
-                <p class="mt-2 text-3xl font-extrabold font-display text-[#0B1220] tabular-nums leading-none">
-                    {{ number_format($stats['total_siswa'], 0, ',', '.') }}
-                </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
-                <span class="text-[#4B5565]">Terdaftar di rombel</span>
-                <a href="{{ route('admin.siswa.index') }}" class="font-semibold text-[#1D4ED8] hover:text-[#1E40AF] transition-colors">Kelola</a>
-            </div>
-        </div>
+    <x-dashboard.metrics label="Statistik sekolah" :items="[
+        ['label' => 'Siswa aktif', 'value' => number_format($stats['total_siswa'], 0, ',', '.'), 'href' => route('admin.siswa.index'), 'link' => 'Data siswa'],
+        ['label' => 'Guru aktif', 'value' => number_format($stats['total_guru'], 0, ',', '.'), 'href' => route('admin.guru.index'), 'link' => 'Data guru'],
+        ['label' => 'Rombongan belajar', 'value' => number_format($stats['total_kelas'], 0, ',', '.'), 'href' => route('admin.kelas.index'), 'link' => 'Data kelas'],
+        ['label' => 'Nilai belum final', 'value' => number_format($nilaiMenunggu, 0, ',', '.'), 'alert' => $nilaiMenunggu > 0, 'detail' => $nilaiMenunggu > 0 ? 'Menunggu finalisasi' : 'Tidak ada yang tertunda'],
+    ]" />
 
-        <div class="p-5 flex flex-col justify-between border-l border-[#E2E8F0] lg:border-l-0">
-            <div>
-                <p class="text-xs font-semibold text-[#4B5565]">Tenaga Pendidik</p>
-                <p class="mt-2 text-3xl font-extrabold font-display text-[#0B1220] tabular-nums leading-none">
-                    {{ number_format($stats['total_guru'], 0, ',', '.') }}
-                </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
-                <span class="text-[#4B5565]">Guru pengampu aktif</span>
-                <a href="{{ route('admin.guru.index') }}" class="font-semibold text-[#1D4ED8] hover:text-[#1E40AF] transition-colors">Kelola</a>
-            </div>
-        </div>
-
-        <div class="p-5 flex flex-col justify-between">
-            <div>
-                <p class="text-xs font-semibold text-[#4B5565]">Rombongan Belajar</p>
-                <p class="mt-2 text-3xl font-extrabold font-display text-[#0B1220] tabular-nums leading-none">
-                    {{ number_format($stats['total_kelas'], 0, ',', '.') }}
-                </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
-                <span class="text-[#4B5565]">Kelas semester ini</span>
-                <a href="{{ route('admin.kelas.index') }}" class="font-semibold text-[#1D4ED8] hover:text-[#1E40AF] transition-colors">Kelola</a>
-            </div>
-        </div>
-
-        <div class="p-5 flex flex-col justify-between border-l border-[#E2E8F0] lg:border-l-0 {{ $nilaiMenunggu > 0 ? 'bg-[#FFFBEB]' : '' }}">
-            <div>
-                <p class="text-xs font-semibold {{ $nilaiMenunggu > 0 ? 'text-[#B45309]' : 'text-[#4B5565]' }}">Nilai Belum Final</p>
-                <p class="mt-2 text-3xl font-extrabold font-display {{ $nilaiMenunggu > 0 ? 'text-[#92400E]' : 'text-[#0B1220]' }} tabular-nums leading-none">
-                    {{ $nilaiMenunggu }}
-                </p>
-            </div>
-            <div class="mt-4 pt-3 border-t {{ $nilaiMenunggu > 0 ? 'border-[#FDE68A]' : 'border-[#F1F5F9]' }} flex items-center justify-between text-xs">
-                <span class="{{ $nilaiMenunggu > 0 ? 'text-[#B45309]' : 'text-[#4B5565]' }}">
-                    {{ $nilaiMenunggu > 0 ? 'Menunggu finalisasi' : 'Semua nilai final' }}
-                </span>
-                <a href="{{ route('admin.nilai.laporan') }}" class="font-semibold {{ $nilaiMenunggu > 0 ? 'text-[#92400E] hover:underline' : 'text-[#1D4ED8] hover:text-[#1E40AF]' }} transition-colors">Laporan</a>
-            </div>
-        </div>
-    </div>
-
-    {{-- Operational Shortcuts & Attendance Summary --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-        {{-- Pintasan Administrasi (7 cols) --}}
-        <div class="lg:col-span-7 card">
-            <div class="card-header">
-                <div>
-                    <h2 class="text-sm font-bold font-display text-slate-900 tracking-tight">Pintasan Menu Administrasi</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Akses cepat ke konfigurasi dan pendataan utama sekolah</p>
-                </div>
+        <section class="lg:col-span-7 card">
+            <div class="dash-panel-header"><h2>Pintasan administrasi</h2></div>
+            <div class="dash-shortcuts">
+                @foreach([
+                    ['calendar', 'Tahun ajaran', 'Atur semester aktif', 'admin.tahun-ajaran.index'],
+                    ['users', 'Tambah siswa', 'Daftarkan peserta didik', 'admin.siswa.create'],
+                    ['users', 'Tambah guru', 'Daftarkan tenaga pendidik', 'admin.guru.create'],
+                    ['grid', 'Jadwal pelajaran', 'Atur jam dan ruang kelas', 'admin.jadwal.index'],
+                ] as [$icon, $title, $description, $route])
+                    <a href="{{ route($route) }}">
+                        <span class="dash-shortcut-icon"><x-siakad-icon :name="$icon" /></span>
+                        <span><strong>{{ $title }}</strong><small>{{ $description }}</small></span>
+                        <x-siakad-icon name="diagonal" />
+                    </a>
+                @endforeach
             </div>
-            <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <a href="{{ route('admin.tahun-ajaran.index') }}" class="flex items-start gap-3 p-3 rounded-lg border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/30 transition-all group">
-                    <div class="w-9 h-9 rounded-md bg-blue-50 text-blue-700 border border-blue-100 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition-colors">Tahun Ajaran</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Pengaturan semester aktif dan tanggal penting.</p>
-                    </div>
-                </a>
-
-                <a href="{{ route('admin.siswa.create') }}" class="flex items-start gap-3 p-3 rounded-lg border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/30 transition-all group">
-                    <div class="w-9 h-9 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z"/></svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition-colors">Tambah Siswa Baru</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Registrasi peserta didik ke database sekolah.</p>
-                    </div>
-                </a>
-
-                <a href="{{ route('admin.guru.create') }}" class="flex items-start gap-3 p-3 rounded-lg border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/30 transition-all group">
-                    <div class="w-9 h-9 rounded-md bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center shrink-0 group-hover:bg-amber-600 group-hover:text-white transition-colors">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-4.5-2.25a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM3.75 18a5.25 5.25 0 0110.5 0v.75H3.75V18z"/></svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition-colors">Tambah Pendidik</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Daftarkan akun dan profil guru pengampu.</p>
-                    </div>
-                </a>
-
-                <a href="{{ route('admin.jadwal.index') }}" class="flex items-start gap-3 p-3 rounded-lg border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/30 transition-all group">
-                    <div class="w-9 h-9 rounded-md bg-purple-50 text-purple-700 border border-purple-100 flex items-center justify-center shrink-0 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition-colors">Jadwal Pelajaran</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Plot jam tatap muka dan ruang kelas.</p>
-                    </div>
-                </a>
-            </div>
-        </div>
+        </section>
 
         {{-- Kehadiran Pekan Ini (5 cols) --}}
         <div class="lg:col-span-5 card">
             <div class="card-header">
                 <div>
-                    <h2 class="text-sm font-bold font-display text-slate-900 tracking-tight">Presensi Siswa Pekan Ini</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Statistik kehadiran terakumulasi minggu berjalan</p>
+                    <h2 class="text-sm font-bold font-display text-slate-900 tracking-tight">Presensi pekan ini</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Catatan hadir dan alpa minggu ini</p>
                 </div>
                 <a href="{{ route('admin.absensi.rekap') }}" class="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors">
                     Rekap

@@ -179,7 +179,7 @@
 
                 {{-- User Profile Dropdown --}}
                 <div class="relative inline-block text-left" id="profile-dropdown-container">
-                    <button type="button" id="profile-dropdown-btn" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg border border-transparent hover:border-slate-200 hover:bg-slate-100 transition-colors focus:outline-none cursor-pointer">
+                    <button type="button" id="profile-dropdown-btn" aria-label="Menu akun" aria-expanded="false" aria-controls="profile-menu" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg border border-transparent hover:border-slate-200 hover:bg-slate-100 transition-colors focus:outline-none cursor-pointer">
                         @if(auth()->user()->getFotoUrl())
                             <img src="{{ auth()->user()->getFotoUrl() }}" alt="Foto Profile" class="w-7 h-7 rounded-full object-cover shrink-0 select-none ring-1 ring-slate-200">
                         @else
