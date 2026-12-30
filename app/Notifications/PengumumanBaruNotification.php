@@ -94,6 +94,11 @@ class PengumumanBaruNotification extends Notification
             ->action('Baca Selengkapnya di SIAKAD', $url)
             ->salutation("Salam Hangat,\nTim SIAKAD SMA");
 
+        if ($this->pengumuman->acara_pada) {
+            $batas = $this->pengumuman->batas_respons_pada->copy()->setTimezone('Asia/Jakarta');
+            $mail->line('Konfirmasi kehadiran di portal sebelum ' . $batas->format('d/m/Y H:i') . ' WIB.');
+        }
+
         // Lampirkan dokumen ke email jika ada
         if ($this->pengumuman->dokumen && Storage::disk('public')->exists($this->pengumuman->dokumen)) {
             $mail->attach(Storage::disk('public')->path($this->pengumuman->dokumen), [

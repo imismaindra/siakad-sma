@@ -7,9 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Kelas;
 use App\Models\Pengumuman;
 use App\Services\Notification\NotificationDispatcherService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class PengumumanController extends Controller
 {
@@ -22,7 +27,7 @@ class PengumumanController extends Controller
         $target = $request->get('target');
         $status = $request->get('status');
 
-        $query = Pengumuman::with(['pembuat', 'kelas.jurusan'])->latest();
+        $query = Pengumuman::with(['pembuat', 'kelas.jurusan'])->withCount('lampiran')->latest();
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -60,144 +65,31 @@ class PengumumanController extends Controller
         return view('admin.pengumuman.create', compact('kelasList'));
     }
 
-    /**
-     * Simpan pengumuman baru ke database.
-     */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'judul' => ['required', 'string', 'max:255'],
-            'konten' => ['required', 'string'],
-            'target' => ['required', 'in:semua,guru,siswa,kelas,orang_tua'],
-            'kelas_id' => ['nullable', 'required_if:target,kelas', 'exists:kelas,id'],
-            'is_aktif' => ['boolean'],
-            'kirim_email' => ['boolean'],
-            'published_at' => ['nullable', 'date'],
-            'gambar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:5120'],
-            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip', 'max:10240'],
-        ]);
+        [$pengumuman, $publish] = $this->simpan($request, new Pengumuman(['user_id' => Auth::id()]));
 
-        $isAktif = $request->boolean('is_aktif', true);
-        $kirimEmail = $request->boolean('kirim_email', true);
-        $publishedAt = $validated['published_at'] ?? ($isAktif ? now() : null);
-
-        $gambarPath = null;
-        if ($request->hasFile('gambar')) {
-            $gambarPath = ImageHelper::uploadAndOptimize($request->file('gambar'), 'pengumuman_gambar', 1600, 1200, 85);
-        }
-
-        $dokumenPath = null;
-        $dokumenNama = null;
-        if ($request->hasFile('dokumen')) {
-            $file = $request->file('dokumen');
-            $dokumenNama = $file->getClientOriginalName();
-            $dokumenPath = $file->store('pengumuman_dokumen', 'public');
-        }
-
-        $pengumuman = Pengumuman::create([
-            'user_id' => Auth::id(),
-            'judul' => $validated['judul'],
-            'konten' => $validated['konten'],
-            'gambar' => $gambarPath,
-            'dokumen' => $dokumenPath,
-            'dokumen_nama' => $dokumenNama,
-            'target' => $validated['target'],
-            'kelas_id' => $validated['target'] === 'kelas' ? $validated['kelas_id'] : null,
-            'is_aktif' => $isAktif,
-            'kirim_email' => $kirimEmail,
-            'published_at' => $publishedAt,
-        ]);
-
-        // Kirim notifikasi jika aktif (F6-04)
-        if ($isAktif && $publishedAt) {
+        if ($publish) {
             app(NotificationDispatcherService::class)->dispatchPengumuman($pengumuman);
         }
 
         return redirect()->route('admin.pengumuman.index')
-            ->with('success', "Pengumuman '{$pengumuman->judul}' berhasil diterbitkan.");
+            ->with('success', $pengumuman->is_aktif ? 'Pengumuman berhasil disimpan.' : 'Draf pengumuman berhasil disimpan.');
     }
 
-    /**
-     * Form edit pengumuman.
-     */
     public function edit(Pengumuman $pengumuman)
     {
         $kelasList = Kelas::with('jurusan')->orderBy('tingkat')->orderBy('nama')->get();
+        $pengumuman->load('lampiran');
 
         return view('admin.pengumuman.edit', compact('pengumuman', 'kelasList'));
     }
 
-    /**
-     * Update pengumuman.
-     */
     public function update(Request $request, Pengumuman $pengumuman)
     {
-        $validated = $request->validate([
-            'judul' => ['required', 'string', 'max:255'],
-            'konten' => ['required', 'string'],
-            'target' => ['required', 'in:semua,guru,siswa,kelas,orang_tua'],
-            'kelas_id' => ['nullable', 'required_if:target,kelas', 'exists:kelas,id'],
-            'is_aktif' => ['boolean'],
-            'kirim_email' => ['boolean'],
-            'published_at' => ['nullable', 'date'],
-            'gambar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:5120'],
-            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip', 'max:10240'],
-            'hapus_gambar' => ['boolean'],
-            'hapus_dokumen' => ['boolean'],
-        ]);
+        [$pengumuman, $publish] = $this->simpan($request, $pengumuman);
 
-        $gambarPath = $pengumuman->gambar;
-        if ($request->boolean('hapus_gambar')) {
-            if ($gambarPath && Storage::disk('public')->exists($gambarPath)) {
-                Storage::disk('public')->delete($gambarPath);
-            }
-            $gambarPath = null;
-        }
-        if ($request->hasFile('gambar')) {
-            if ($pengumuman->gambar && Storage::disk('public')->exists($pengumuman->gambar)) {
-                Storage::disk('public')->delete($pengumuman->gambar);
-            }
-            $gambarPath = ImageHelper::uploadAndOptimize($request->file('gambar'), 'pengumuman_gambar', 1600, 1200, 85);
-        }
-
-        $dokumenPath = $pengumuman->dokumen;
-        $dokumenNama = $pengumuman->dokumen_nama;
-        if ($request->boolean('hapus_dokumen')) {
-            if ($dokumenPath && Storage::disk('public')->exists($dokumenPath)) {
-                Storage::disk('public')->delete($dokumenPath);
-            }
-            $dokumenPath = null;
-            $dokumenNama = null;
-        }
-        if ($request->hasFile('dokumen')) {
-            if ($pengumuman->dokumen && Storage::disk('public')->exists($pengumuman->dokumen)) {
-                Storage::disk('public')->delete($pengumuman->dokumen);
-            }
-            $file = $request->file('dokumen');
-            $dokumenNama = $file->getClientOriginalName();
-            $dokumenPath = $file->store('pengumuman_dokumen', 'public');
-        }
-
-        $wasAktif = $pengumuman->is_aktif;
-        $isAktif = $request->boolean('is_aktif', true);
-        $kirimEmail = $request->boolean('kirim_email', true);
-        $publishedAt = $validated['published_at'] ?? ($isAktif ? ($pengumuman->published_at ?? now()) : null);
-
-        $pengumuman->update([
-            'judul' => $validated['judul'],
-            'konten' => $validated['konten'],
-            'gambar' => $gambarPath,
-            'dokumen' => $dokumenPath,
-            'dokumen_nama' => $dokumenNama,
-            'target' => $validated['target'],
-            'kelas_id' => $validated['target'] === 'kelas' ? $validated['kelas_id'] : null,
-            'is_aktif' => $isAktif,
-            'kirim_email' => $kirimEmail,
-            'published_at' => $publishedAt,
-        ]);
-
-        // Jika baru diaktifkan, dispatch notifikasi
-        if (! $wasAktif && $isAktif && $publishedAt) {
+        if ($publish) {
             app(NotificationDispatcherService::class)->dispatchPengumuman($pengumuman);
         }
 
@@ -205,24 +97,208 @@ class PengumumanController extends Controller
             ->with('success', "Pengumuman '{$pengumuman->judul}' berhasil diperbarui.");
     }
 
-    /**
-     * Hapus pengumuman.
-     */
+    private function simpan(Request $request, Pengumuman $pengumuman): array
+    {
+        $validated = $request->validate([
+            'judul' => ['required', 'string', 'max:255'],
+            'konten' => ['required', 'string'],
+            'target' => ['required', 'in:semua,guru,siswa,kelas,orang_tua'],
+            'kelas_id' => ['nullable', 'required_if:target,kelas', 'exists:kelas,id'],
+            'is_aktif' => ['boolean'],
+            'kirim_email' => ['boolean'],
+            'published_at' => ['nullable', 'date'],
+            'waktu_terbit_wib' => ['boolean'],
+            'acara_pada' => ['nullable', 'required_with:batas_respons_pada', 'date_format:Y-m-d\TH:i'],
+            'batas_respons_pada' => ['nullable', 'date_format:Y-m-d\TH:i'],
+            'gambar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:5120'],
+            'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip', 'max:10240'],
+            'lampiran' => ['nullable', 'array', 'max:5'],
+            'lampiran.*' => ['required', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,jpg,jpeg,png,webp', 'max:10240'],
+            'hapus_gambar' => ['boolean'],
+            'hapus_dokumen' => ['boolean'],
+            'hapus_lampiran' => ['nullable', 'array'],
+            'hapus_lampiran.*' => ['integer', 'distinct'],
+        ]);
+
+        $baru = ['public' => [], 'local' => []];
+        $lama = ['public' => [], 'local' => []];
+
+        try {
+            [$pengumuman, $publish] = DB::transaction(function () use ($pengumuman, $validated, $request, &$baru, &$lama) {
+                if ($pengumuman->exists) {
+                    $pengumuman = Pengumuman::query()->lockForUpdate()->findOrFail($pengumuman->id);
+                }
+
+                $isAktif = $request->boolean('is_aktif', true);
+                $publish = ! $pengumuman->is_aktif && $isAktif;
+                $publishedAt = ! empty($validated['published_at'])
+                    ? CarbonImmutable::parse($validated['published_at'], $request->boolean('waktu_terbit_wib') ? 'Asia/Jakarta' : config('app.timezone'))->utc()
+                    : ($isAktif ? ($pengumuman->published_at ?? now()) : null);
+                [$acara, $batas] = $this->jadwalKonfirmasi($validated, $publishedAt, $pengumuman);
+
+                if ($request->boolean('hapus_gambar') || $request->hasFile('gambar')) {
+                    $lama['public'][] = $pengumuman->gambar;
+                    $pengumuman->gambar = null;
+                    if ($request->hasFile('gambar')) {
+                        $path = ImageHelper::uploadAndOptimize($request->file('gambar'), 'pengumuman_gambar', 1600, 1200, 85);
+                        if (! $path) {
+                            throw ValidationException::withMessages(['gambar' => 'Cover tidak dapat disimpan. Coba unggah ulang.']);
+                        }
+                        $pengumuman->gambar = $path;
+                        $baru['public'][] = $path;
+                    }
+                }
+
+                if ($request->boolean('hapus_dokumen') || $request->hasFile('dokumen')) {
+                    $lama['public'][] = $pengumuman->dokumen;
+                    $pengumuman->dokumen = null;
+                    $pengumuman->dokumen_nama = null;
+                    if ($request->hasFile('dokumen')) {
+                        $file = $request->file('dokumen');
+                        $path = $file->store('pengumuman_dokumen', 'public');
+                        if (! $path) {
+                            throw ValidationException::withMessages(['dokumen' => 'Dokumen tidak dapat disimpan. Coba unggah ulang.']);
+                        }
+                        $pengumuman->dokumen = $path;
+                        $pengumuman->dokumen_nama = Str::limit($file->getClientOriginalName(), 220, '');
+                        $baru['public'][] = $path;
+                    }
+                }
+
+                $pengumuman->fill([
+                    'judul' => $validated['judul'],
+                    'konten' => $validated['konten'],
+                    'target' => $validated['target'],
+                    'kelas_id' => $validated['target'] === 'kelas' ? $validated['kelas_id'] : null,
+                    'is_aktif' => $isAktif,
+                    'kirim_email' => $request->boolean('kirim_email', true),
+                    'published_at' => $publishedAt,
+                    'acara_pada' => $acara,
+                    'batas_respons_pada' => $batas,
+                ])->save();
+
+                $hapus = $pengumuman->lampiran()->whereKey($validated['hapus_lampiran'] ?? []);
+                $lama['local'] = $hapus->pluck('path')->all();
+                $hapus->delete();
+
+                foreach ($request->file('lampiran', []) as $file) {
+                    $path = $file->store('pengumuman_lampiran', 'local');
+                    if (! $path) {
+                        throw ValidationException::withMessages(['lampiran' => 'Lampiran tidak dapat disimpan. Coba unggah ulang.']);
+                    }
+                    $baru['local'][] = $path;
+
+                    $nama = preg_replace('/[[:cntrl:]]/', '', $file->getClientOriginalName());
+                    $pengumuman->lampiran()->create([
+                        'nama' => Str::limit($nama ?: basename($path), 220, ''),
+                        'path' => $path,
+                        'ukuran' => $file->getSize(),
+                    ]);
+                }
+
+                return [$pengumuman, $publish];
+            });
+        } catch (Throwable $error) {
+            $this->hapusBerkas($baru);
+            throw $error;
+        }
+
+        $this->hapusBerkas($lama);
+
+        return [$pengumuman, $publish];
+    }
+
+    private function jadwalKonfirmasi(array $validated, mixed $publishedAt, Pengumuman $pengumuman): array
+    {
+        if (! array_key_exists('acara_pada', $validated)) {
+            return [$pengumuman->acara_pada, $pengumuman->batas_respons_pada];
+        }
+
+        if (! $validated['acara_pada']) {
+            return [null, null];
+        }
+
+        $acara = CarbonImmutable::parse($validated['acara_pada'], 'Asia/Jakarta')->utc();
+        $batas = ! empty($validated['batas_respons_pada'])
+            ? CarbonImmutable::parse($validated['batas_respons_pada'], 'Asia/Jakarta')->utc()
+            : $acara->subDay();
+
+        if ($batas->gt($acara)) {
+            throw ValidationException::withMessages(['batas_respons_pada' => 'Batas konfirmasi tidak boleh setelah waktu acara.']);
+        }
+
+        $awal = $publishedAt ? CarbonImmutable::parse($publishedAt) : now();
+        if ($batas->lte($awal)) {
+            throw ValidationException::withMessages(['batas_respons_pada' => 'Pilih batas konfirmasi setelah waktu terbit pengumuman.']);
+        }
+
+        return [$acara, $batas];
+    }
+
+    public function kehadiran(Request $request, Pengumuman $pengumuman)
+    {
+        abort_unless($pengumuman->acara_pada, 404);
+        $ditutup = $pengumuman->konfirmasiDitutup();
+        $query = $pengumuman->penerimaKonfirmasi()->leftJoin('pengumuman_respons as respons', function ($join) use ($pengumuman) {
+            $join->on('respons.user_id', '=', 'users.id')->where('respons.pengumuman_id', $pengumuman->id);
+        });
+
+        $hadir = (clone $query)->where('respons.hadir', true)->count();
+        $menolak = (clone $query)->where('respons.hadir', false)->count();
+        $belum = (clone $query)->whereNull('respons.id')->count();
+        $status = $request->query('status');
+
+        match ($status) {
+            'hadir' => $query->where('respons.hadir', true),
+            'tidak_hadir' => $query->where(function ($filter) use ($ditutup) {
+                $filter->where('respons.hadir', false);
+                if ($ditutup) {
+                    $filter->orWhereNull('respons.id');
+                }
+            }),
+            'belum' => $ditutup ? $query->whereRaw('1 = 0') : $query->whereNull('respons.id'),
+            default => null,
+        };
+
+        $penerima = $query->orderBy('users.name')->orderBy('users.id')
+            ->paginate(25, ['users.id', 'users.name', 'users.role', 'respons.hadir as pilihan', 'respons.updated_at as merespons_pada'])
+            ->withQueryString();
+
+        $ringkasan = [
+            'hadir' => $hadir,
+            'tidak_hadir' => $menolak + ($ditutup ? $belum : 0),
+            'belum' => $ditutup ? 0 : $belum,
+        ];
+
+        return view('admin.pengumuman.kehadiran', compact('pengumuman', 'ditutup', 'penerima', 'ringkasan', 'status'));
+    }
+
     public function destroy(Pengumuman $pengumuman)
     {
-        $judul = $pengumuman->judul;
+        $berkas = DB::transaction(function () use ($pengumuman) {
+            $pengumuman = Pengumuman::query()->lockForUpdate()->findOrFail($pengumuman->id);
+            $berkas = [
+                'public' => [$pengumuman->gambar, $pengumuman->dokumen],
+                'local' => $pengumuman->lampiran()->pluck('path')->all(),
+            ];
+            $pengumuman->delete();
 
-        if ($pengumuman->gambar && Storage::disk('public')->exists($pengumuman->gambar)) {
-            Storage::disk('public')->delete($pengumuman->gambar);
-        }
-        if ($pengumuman->dokumen && Storage::disk('public')->exists($pengumuman->dokumen)) {
-            Storage::disk('public')->delete($pengumuman->dokumen);
-        }
-
-        $pengumuman->delete();
+            return $berkas;
+        });
+        $this->hapusBerkas($berkas);
 
         return redirect()->route('admin.pengumuman.index')
-            ->with('success', "Pengumuman '{$judul}' berhasil dihapus.");
+            ->with('success', "Pengumuman '{$pengumuman->judul}' berhasil dihapus.");
+    }
+
+    private function hapusBerkas(array $berkas): void
+    {
+        foreach ($berkas as $disk => $paths) {
+            $paths = array_values(array_filter($paths, fn ($path) => $path && ! Str::startsWith($path, ['http://', 'https://'])));
+            if ($paths) {
+                Storage::disk($disk)->delete($paths);
+            }
+        }
     }
 
     /**

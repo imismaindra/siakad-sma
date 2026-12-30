@@ -38,6 +38,7 @@ class PengumumanOrangTuaController extends Controller
                 }
             })
             ->with(['pembuat', 'kelas'])
+            ->withCount('lampiran')
             ->latest('published_at')
             ->paginate(10);
 
@@ -61,10 +62,12 @@ class PengumumanOrangTuaController extends Controller
         // Verifikasi apakah pengumuman ini dapat diakses oleh orang tua / kelas anak
         $isAccessible = $pengumuman->is_aktif && $pengumuman->published_at !== null && (
             in_array($pengumuman->target, ['semua', 'orang_tua']) ||
-            ($activeSiswa && $pengumuman->target === 'kelas' && $pengumuman->kelas_id === $activeSiswa->kelas_id)
+            ($pengumuman->target === 'kelas' && $pengumuman->kelas_id && $siswas->contains('kelas_id', $pengumuman->kelas_id))
         );
 
         abort_unless($isAccessible, 404, 'Pengumuman tidak ditemukan atau tidak diperuntukkan bagi kelas anak Anda.');
+
+        $pengumuman->muatDetail(Auth::user());
 
         return view('orang-tua.pengumuman-show', compact('siswas', 'activeSiswa', 'pengumuman'));
     }

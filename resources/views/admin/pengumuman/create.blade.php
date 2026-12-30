@@ -7,10 +7,11 @@
 
 @section('admin-content')
 <div class="max-w-4xl mx-auto space-y-6 animate-fade-in-up" x-data="{ 
-    targetAudiens: '{{ old('target', 'semua') }}',
+    targetAudiens: @js(old('target', 'semua')),
     imagePreview: null,
     previewImage(e) {
         const file = e.target.files[0];
+        if (this.imagePreview?.startsWith('blob:')) URL.revokeObjectURL(this.imagePreview);
         if (file) {
             this.imagePreview = URL.createObjectURL(file);
         }
@@ -54,7 +55,7 @@
                         <option value="guru">Khusus Guru / Pendidik</option>
                         <option value="siswa">Seluruh Siswa</option>
                         <option value="orang_tua">Khusus Orang Tua / Wali</option>
-                        <option value="kelas">Siswa Kelas Tertentu</option>
+                        <option value="kelas">Siswa dan Orang Tua di Kelas Tertentu</option>
                     </select>
                     <p class="text-[11px] text-slate-500 mt-1">Notifikasi akan otomatis dikirimkan ke target yang dipilih.</p>
                 </div>
@@ -87,46 +88,14 @@
                 @enderror
             </div>
 
-            {{-- Upload Media: Gambar & Dokumen --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {{-- Upload Gambar / Foto Banner --}}
-                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
-                    <label class="block text-xs font-semibold text-navy-900 uppercase tracking-wider">
-                        Foto / Banner Pengumuman (Opsional)
-                    </label>
-                    <input type="file" name="gambar" accept="image/jpeg,image/png,image/jpg,image/webp" @change="previewImage($event)"
-                        class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-navy-800 file:text-white hover:file:bg-navy-900 cursor-pointer" />
-                    <p class="text-[11px] text-slate-400">Format: JPG, PNG, WEBP (Maks. 5 MB)</p>
-
-                    <template x-if="imagePreview">
-                        <div class="mt-2 rounded-xl overflow-hidden border border-slate-200 bg-white p-1">
-                            <img :src="imagePreview" alt="Pratinjau Gambar" class="w-full max-h-48 object-cover rounded-lg" />
-                        </div>
-                    </template>
-                    @error('gambar')
-                        <p class="text-xs text-rose-500 mt-1 font-medium">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                {{-- Upload Dokumen Lampiran --}}
-                <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
-                    <label class="block text-xs font-semibold text-navy-900 uppercase tracking-wider">
-                        Lampiran Dokumen / Surat Edaran (Opsional)
-                    </label>
-                    <input type="file" name="dokumen" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip"
-                        class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-navy-800 file:text-white hover:file:bg-navy-900 cursor-pointer" />
-                    <p class="text-[11px] text-slate-400">Format: PDF, Word, Excel, ZIP (Maks. 10 MB)</p>
-                    @error('dokumen')
-                        <p class="text-xs text-rose-500 mt-1 font-medium">{{ $message }}</p>
-                    @enderror
-                </div>
-            </div>
+            @include('admin.pengumuman._media_dan_konfirmasi')
 
             {{-- Pengaturan Status & Notifikasi Email --}}
             <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="space-y-3">
                         <div class="flex items-start gap-3">
+                            <input type="hidden" name="is_aktif" value="0">
                             <input type="checkbox" id="is_aktif" name="is_aktif" value="1" {{ old('is_aktif', true) ? 'checked' : '' }}
                                 class="mt-1 h-4 w-4 rounded border-slate-300 text-navy-900 focus:ring-gold-500" />
                             <label for="is_aktif" class="text-xs text-slate-700 cursor-pointer select-none">
@@ -136,18 +105,20 @@
                         </div>
 
                         <div class="flex items-start gap-3">
+                            <input type="hidden" name="kirim_email" value="0">
                             <input type="checkbox" id="kirim_email" name="kirim_email" value="1" {{ old('kirim_email', true) ? 'checked' : '' }}
                                 class="mt-1 h-4 w-4 rounded border-slate-300 text-navy-900 focus:ring-gold-500" />
                             <label for="kirim_email" class="text-xs text-slate-700 cursor-pointer select-none">
                                 <span class="font-semibold text-navy-900 block">Kirimkan Notifikasi ke Email Penerima</span>
-                                Kirimkan ringkasan warta dan lampiran berkas langsung ke email seluruh pengguna target.
+                                Kirim ringkasan dan tautan untuk membuka pengumuman di portal.
                             </label>
                         </div>
                     </div>
 
                     <div>
-                        <label for="published_at" class="block text-xs font-semibold text-navy-900 uppercase tracking-wider mb-1.5">Jadwal Tanggal & Jam Terbit (Opsional)</label>
-                        <input type="datetime-local" id="published_at" name="published_at" value="{{ old('published_at', now()->format('Y-m-d\TH:i')) }}"
+                        <label for="published_at" class="block text-xs font-semibold text-navy-900 uppercase tracking-wider mb-1.5">Waktu terbit (WIB, opsional)</label>
+                        <input type="hidden" name="waktu_terbit_wib" value="1">
+                        <input type="datetime-local" id="published_at" name="published_at" value="{{ old('published_at') }}"
                             class="w-full rounded-xl border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-gold-500 focus:ring-gold-500" />
                     </div>
                 </div>

@@ -19,6 +19,7 @@ class PengumumanGuruController extends Controller
         $query = Pengumuman::aktif()
             ->whereIn('target', ['semua', 'guru'])
             ->with('pembuat')
+            ->withCount('lampiran')
             ->latest('published_at');
 
         if ($search) {
@@ -43,6 +44,8 @@ class PengumumanGuruController extends Controller
             in_array($pengumuman->target, ['semua', 'guru']);
 
         abort_unless($isAccessible, 404, 'Pengumuman tidak ditemukan atau tidak diperuntukkan bagi Guru.');
+
+        $pengumuman->muatDetail(Auth::user());
 
         return view('guru.pengumuman.show', compact('pengumuman'));
     }

@@ -35,6 +35,7 @@ use App\Http\Controllers\Siswa\NilaiSiswaController;
 use App\Http\Controllers\Siswa\PengumumanSiswaController;
 use App\Http\Controllers\KalenderAkademikSharedController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PengumumanPenerimaController;
 use App\Http\Controllers\StorageFileController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,6 +45,13 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/pengumuman/{pengumuman}/lampiran/{lampiran}', [PengumumanPenerimaController::class, 'download'])
+        ->name('pengumuman.lampiran');
+    Route::post('/pengumuman/{pengumuman}/konfirmasi', [PengumumanPenerimaController::class, 'konfirmasi'])
+        ->name('pengumuman.konfirmasi');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])
@@ -192,6 +200,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/pengumuman', [AdminPengumumanController::class, 'index'])->name('pengumuman.index');
         Route::get('/pengumuman/create', [AdminPengumumanController::class, 'create'])->name('pengumuman.create');
         Route::post('/pengumuman', [AdminPengumumanController::class, 'store'])->name('pengumuman.store');
+        Route::get('/pengumuman/{pengumuman}/kehadiran', [AdminPengumumanController::class, 'kehadiran'])->name('pengumuman.kehadiran');
         Route::get('/pengumuman/{pengumuman}/edit', [AdminPengumumanController::class, 'edit'])->name('pengumuman.edit');
         Route::put('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'update'])->name('pengumuman.update');
         Route::delete('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'destroy'])->name('pengumuman.destroy');

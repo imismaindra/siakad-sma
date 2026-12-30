@@ -122,6 +122,12 @@
                                         <p class="text-xs text-slate-500 line-clamp-2">{{ Str::limit(strip_tags($p->konten), 95) }}</p>
                                         
                                         <div class="flex items-center gap-2 pt-1 flex-wrap">
+                                            @if($p->lampiran_count)
+                                                <span class="badge badge-gray">{{ $p->lampiran_count }} lampiran</span>
+                                            @endif
+                                            @if($p->acara_pada)
+                                                <a href="{{ route('admin.pengumuman.kehadiran', $p) }}" class="font-semibold text-[#28543e] underline underline-offset-2">Rekap kehadiran</a>
+                                            @endif
                                             @if($p->dokumen_url)
                                                 <a href="{{ $p->dokumen_url }}" target="_blank" download class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-navy-50 text-navy-800 hover:bg-navy-100 border border-navy-200 transition-colors" title="{{ $p->dokumen_nama ?? 'Dokumen' }}">
                                                     <svg class="w-3 h-3 text-navy-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>

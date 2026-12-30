@@ -66,7 +66,7 @@
                         {{ Str::limit(strip_tags($p->konten), 160) }}
                     </p>
 
-                    @if($p->dokumen_url)
+                    @if($p->dokumen_url || $p->lampiran_count)
                         <div class="pt-1">
                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-navy-50 text-navy-800 border border-navy-200">
                                 📎 Dokumen Terlampir

@@ -1,0 +1,200 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Kelas;
+use App\Models\Pengumuman;
+use App\Models\Siswa;
+use App\Models\TahunAjaran;
+use App\Models\User;
+use App\Notifications\PengumumanBaruNotification;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class PengumumanLampiranDanKehadiranTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RolesAndPermissionsSeeder::class);
+        Notification::fake();
+        $this->travelTo(now()->setDate(2027, 1, 10)->setTime(1, 0));
+    }
+
+    public function test_admin_can_use_cover_add_multiple_private_attachments_and_remove_one(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+        $admin = $this->akun('admin');
+        $guru = $this->akun('guru');
+        $siswa = $this->akun('siswa');
+
+        $this->actingAs($admin)->get(route('admin.pengumuman.create'))
+            ->assertOk()->assertSee('name="lampiran[]" multiple', false);
+
+        $this->actingAs($admin)->post(route('admin.pengumuman.store'), [
+            'judul' => 'Rapat Guru',
+            'konten' => 'Rapat persiapan semester.',
+            'target' => 'guru',
+            'gambar' => UploadedFile::fake()->image('cover.png'),
+            'lampiran' => [
+                UploadedFile::fake()->create('Undangan.pdf', 10, 'application/pdf'),
+                UploadedFile::fake()->create('Agenda.pdf', 8, 'application/pdf'),
+            ],
+        ])->assertRedirect(route('admin.pengumuman.index'));
+
+        $pengumuman = Pengumuman::where('judul', 'Rapat Guru')->sole();
+        [$undangan, $agenda] = $pengumuman->lampiran()->orderBy('id')->get()->all();
+        Storage::disk('public')->assertExists($pengumuman->gambar);
+        Storage::disk('local')->assertExists([$undangan->path, $agenda->path]);
+        Storage::disk('public')->assertMissing($undangan->path);
+
+        $download = route('pengumuman.lampiran', [$pengumuman, $undangan]);
+        $this->actingAs($siswa)->get($download)->assertNotFound();
+        $this->actingAs($guru)->get($download)->assertDownload('Undangan.pdf');
+        $this->actingAs($guru)->get(route('guru.pengumuman.show', $pengumuman))
+            ->assertOk()->assertSeeText('Undangan.pdf')->assertSeeText('Agenda.pdf')->assertSee($pengumuman->gambar_url);
+
+        $this->actingAs($admin)->get(route('admin.pengumuman.edit', $pengumuman))
+            ->assertOk()->assertSeeText('Agenda.pdf');
+        $this->actingAs($admin)->put(route('admin.pengumuman.update', $pengumuman), [
+            'judul' => 'Rapat Guru',
+            'konten' => 'Rapat persiapan semester.',
+            'target' => 'guru',
+            'hapus_lampiran' => [$undangan->id],
+            'lampiran' => [UploadedFile::fake()->create('Bahan.pdf', 5, 'application/pdf')],
+        ])->assertRedirect(route('admin.pengumuman.index'));
+
+        Storage::disk('local')->assertMissing($undangan->path);
+        Storage::disk('local')->assertExists($agenda->path);
+        $this->assertEqualsCanonicalizing(['Bahan.pdf', 'Agenda.pdf'], $pengumuman->lampiran()->pluck('nama')->all());
+        $this->actingAs($guru)->get($download)->assertNotFound();
+    }
+
+    public function test_expired_unanswered_invite_is_counted_as_not_attending_and_cannot_be_changed(): void
+    {
+        $admin = $this->akun('admin');
+        $hadir = $this->akun('guru', 'Hadir Contoh');
+        $menolak = $this->akun('guru', 'Menolak Contoh');
+        $abaikan = $this->akun('guru', 'Belum Jawab Contoh');
+        $diLuarTarget = $this->akun('siswa');
+
+        $this->actingAs($admin)->post(route('admin.pengumuman.store'), [
+            'judul' => 'Pertemuan Guru',
+            'konten' => 'Mohon memberi tanggapan.',
+            'target' => 'guru',
+            'acara_pada' => '2027-01-12T09:00',
+        ])->assertRedirect(route('admin.pengumuman.index'));
+
+        $pengumuman = Pengumuman::where('judul', 'Pertemuan Guru')->sole();
+        $this->assertSame('2027-01-12 02:00:00', $pengumuman->acara_pada->toDateTimeString());
+        $this->assertSame('2027-01-11 02:00:00', $pengumuman->batas_respons_pada->toDateTimeString());
+        Notification::assertSentTo($hadir, PengumumanBaruNotification::class);
+        Notification::assertNotSentTo($diLuarTarget, PengumumanBaruNotification::class);
+
+        $detail = route('guru.pengumuman.show', $pengumuman);
+        $url = route('pengumuman.konfirmasi', $pengumuman);
+        $this->actingAs($diLuarTarget)->post($url, ['pilihan' => 'hadir'])->assertNotFound();
+        $this->actingAs($hadir)->get($detail)->assertOk()->assertSeeText('Abaikan dulu');
+        $this->actingAs($hadir)->from($detail)->post($url, ['pilihan' => 'hadir'])->assertRedirect($detail);
+        $this->actingAs($menolak)->post($url, ['pilihan' => 'hadir'])->assertSessionHasNoErrors();
+        $this->actingAs($menolak)->post($url, ['pilihan' => 'tidak_hadir'])->assertSessionHasNoErrors();
+        $this->actingAs($abaikan)->post($url, ['pilihan' => 'hadir'])->assertSessionHasNoErrors();
+        $this->actingAs($abaikan)->post($url, ['pilihan' => 'abaikan'])->assertSessionHasNoErrors();
+
+        $rekap = route('admin.pengumuman.kehadiran', $pengumuman);
+        $this->actingAs($admin)->get($rekap)->assertOk()
+            ->assertViewHas('ringkasan', ['hadir' => 1, 'tidak_hadir' => 1, 'belum' => 1]);
+
+        $this->travelTo($pengumuman->batas_respons_pada);
+        $this->actingAs($abaikan)->get($detail)->assertOk()->assertSeeText('Tidak hadir otomatis');
+        $this->actingAs($abaikan)->from($detail)->post($url, ['pilihan' => 'hadir'])
+            ->assertRedirect($detail)->assertSessionHasErrors('pilihan');
+        $this->actingAs($admin)->get($rekap . '?status=tidak_hadir')
+            ->assertOk()->assertViewHas('ringkasan', ['hadir' => 1, 'tidak_hadir' => 2, 'belum' => 0])
+            ->assertSeeText('Tidak hadir otomatis')->assertSeeText($abaikan->name)->assertSeeText($menolak->name)
+            ->assertDontSeeText($hadir->name);
+        $this->assertDatabaseCount('pengumuman_respons', 2);
+    }
+
+    public function test_class_rsvp_includes_students_and_their_guardians_once(): void
+    {
+        $admin = $this->akun('admin');
+        $student = $this->akun('siswa');
+        $outside = $this->akun('siswa');
+        $guardian = $this->akun('orang_tua');
+        $tahun = TahunAjaran::create(['nama' => '2026/2027', 'semester' => '2',
+            'tanggal_mulai' => '2027-01-01', 'tanggal_selesai' => '2027-06-30']);
+        $kelas = Kelas::create(['tahun_ajaran_id' => $tahun->id, 'tingkat' => 'X', 'nomor' => 1]);
+        $otherClass = Kelas::create(['tahun_ajaran_id' => $tahun->id, 'tingkat' => 'X', 'nomor' => 2]);
+        $anak = Siswa::create(['user_id' => $student->id, 'kelas_id' => $kelas->id,
+            'nis' => '001', 'nama_lengkap' => 'Anak Pertama', 'jenis_kelamin' => 'L']);
+        $anakKedua = Siswa::create(['user_id' => $outside->id, 'kelas_id' => $otherClass->id,
+            'nis' => '002', 'nama_lengkap' => 'Anak Kedua', 'jenis_kelamin' => 'P']);
+        $guardian->orangTua()->create(['nama_lengkap' => $guardian->name, 'jenis_kelamin' => 'L'])
+            ->siswas()->attach([$anak->id => ['hubungan' => 'wali'], $anakKedua->id => ['hubungan' => 'wali']]);
+
+        $pengumuman = Pengumuman::create([
+            'user_id' => $admin->id, 'judul' => 'Rapat kelas', 'konten' => 'Konfirmasi rapat.',
+            'target' => 'kelas', 'kelas_id' => $kelas->id, 'is_aktif' => true, 'published_at' => now(),
+            'acara_pada' => now()->addDays(2), 'batas_respons_pada' => now()->addDay(),
+        ]);
+        $this->assertEqualsCanonicalizing(
+            [$student->id, $guardian->id],
+            $pengumuman->penerimaKonfirmasi()->pluck('id')->all()
+        );
+
+        $url = route('pengumuman.konfirmasi', $pengumuman);
+        $this->actingAs($outside)->post($url, ['pilihan' => 'hadir'])->assertNotFound();
+        $this->actingAs($guardian)->withSession(['active_anak_id' => $anakKedua->id])
+            ->get(route('orang-tua.pengumuman.show', $pengumuman))->assertOk()->assertSeeText('Konfirmasi kehadiran');
+        $this->actingAs($guardian)->post($url, ['pilihan' => 'hadir'])->assertSessionHasNoErrors();
+        $this->actingAs($student)->post($url, ['pilihan' => 'hadir'])->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('pengumuman_respons', 2);
+
+        $pengumuman->update(['kelas_id' => null]);
+        $this->assertFalse($pengumuman->penerimaKonfirmasi()->exists());
+        $this->actingAs($student)->post($url, ['pilihan' => 'tidak_hadir'])->assertNotFound();
+    }
+
+    public function test_event_deadline_must_be_between_publication_and_event(): void
+    {
+        $admin = $this->akun('admin');
+        $data = [
+            'judul' => 'Pertemuan',
+            'konten' => 'Konfirmasi kehadiran.',
+            'target' => 'semua',
+            'waktu_terbit_wib' => 1,
+            'published_at' => '2027-01-10T09:00',
+            'acara_pada' => '2027-01-10T12:00',
+        ];
+
+        $this->actingAs($admin)->post(route('admin.pengumuman.store'), $data)
+            ->assertSessionHasErrors('batas_respons_pada');
+        $this->actingAs($admin)->post(route('admin.pengumuman.store'), $data + [
+            'batas_respons_pada' => '2027-01-10T13:00',
+        ])->assertSessionHasErrors('batas_respons_pada');
+
+        $this->actingAs($admin)->post(route('admin.pengumuman.store'), $data + [
+            'batas_respons_pada' => '2027-01-10T11:00',
+        ])->assertRedirect(route('admin.pengumuman.index'));
+        $pengumuman = Pengumuman::where('judul', 'Pertemuan')->sole();
+        $this->assertSame('2027-01-10 04:00:00', $pengumuman->batas_respons_pada->toDateTimeString());
+        $this->assertSame('2027-01-10 02:00:00', $pengumuman->published_at->toDateTimeString());
+        $this->assertFalse($pengumuman->konfirmasiDibuka());
+    }
+
+    private function akun(string $role, ?string $name = null): User
+    {
+        $user = User::factory()->create(array_filter(['role' => $role, 'name' => $name, 'is_active' => true]));
+        $user->assignRole($role);
+
+        return $user;
+    }
+}

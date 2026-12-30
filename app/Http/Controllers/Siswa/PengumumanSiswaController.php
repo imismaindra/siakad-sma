@@ -31,6 +31,7 @@ class PengumumanSiswaController extends Controller
                 }
             })
             ->with(['pembuat', 'kelas'])
+            ->withCount('lampiran')
             ->latest('published_at');
 
         if ($search) {
@@ -62,6 +63,8 @@ class PengumumanSiswaController extends Controller
             );
 
         abort_unless($isAccessible, 404, 'Pengumuman tidak ditemukan atau tidak diperuntukkan bagi kelas Anda.');
+
+        $pengumuman->muatDetail(Auth::user());
 
         return view('siswa.pengumuman.show', compact('pengumuman', 'siswa'));
     }

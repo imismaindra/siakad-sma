@@ -59,7 +59,7 @@
 
                 <div class="flex items-center justify-between pt-3 border-t border-slate-100 flex-wrap gap-2">
                     <div>
-                        @if($info->dokumen_url)
+                        @if($info->dokumen_url || $info->lampiran_count)
                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-navy-50 text-navy-800 border border-navy-200">
                                 📎 Dokumen Terlampir
                             </span>

@@ -3,6 +3,7 @@
 namespace App\Helpers;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ImageHelper
@@ -99,31 +100,18 @@ class ImageHelper
             $originalWidth, $originalHeight
         );
         
-        // Generate filename
-        $filename = Str::random(40) . '.webp';
-        $fullDirectoryPath = storage_path('app/public/' . $directory);
-        
-        // Ensure directory exists
-        if (!file_exists($fullDirectoryPath)) {
-            mkdir($fullDirectoryPath, 0755, true);
-        }
-        
-        $outputPath = $fullDirectoryPath . '/' . $filename;
-        
-        // Save as WebP
-        $success = imagewebp($destinationImage, $outputPath, $quality);
-        if ($success) {
-            @chmod($outputPath, 0644);
-        }
-        
-        // Free memory
+        $path = $directory . '/' . Str::random(40) . '.webp';
+        ob_start();
+        $success = imagewebp($destinationImage, null, $quality);
+        $webp = ob_get_clean();
+
         imagedestroy($sourceImage);
         imagedestroy($destinationImage);
-        
-        if ($success) {
-            return $directory . '/' . $filename;
+
+        if ($success && $webp && Storage::disk('public')->put($path, $webp)) {
+            return $path;
         }
-        
+
         // Fallback to storing original file
         return $file->store($directory, 'public');
     }

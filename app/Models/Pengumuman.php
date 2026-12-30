@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -36,6 +37,8 @@ class Pengumuman extends Model
         'is_aktif',
         'kirim_email',
         'published_at',
+        'acara_pada',
+        'batas_respons_pada',
     ];
 
     protected $appends = [
@@ -50,6 +53,8 @@ class Pengumuman extends Model
             'is_aktif' => 'boolean',
             'kirim_email' => 'boolean',
             'published_at' => 'datetime',
+            'acara_pada' => 'datetime',
+            'batas_respons_pada' => 'datetime',
         ];
     }
 
@@ -83,6 +88,78 @@ class Pengumuman extends Model
                 }
             }
         });
+    }
+
+    public function muatDetail(User $user): void
+    {
+        $this->load(['lampiran', 'pembuat', 'respons' => fn ($query) => $query->where('user_id', $user->id)]);
+    }
+
+    public function ditujukanKepada(User $user): bool
+    {
+        return $user->hasRole($user->role)
+            && ($user->role !== 'orang_tua' || $user->can('lihat-data-anak'))
+            && $this->penerimaKonfirmasi()->whereKey($user->id)->exists();
+    }
+
+    public function penerimaKonfirmasi(): Builder
+    {
+        $kelasId = $this->kelas_id;
+
+        if ($this->target === 'kelas' && ! $kelasId) {
+            return User::query()->whereKey([]);
+        }
+
+        return User::query()->aktif()
+            ->where(function (Builder $query) use ($kelasId) {
+                if (in_array($this->target, ['semua', 'guru'], true)) {
+                    $query->orWhere('role', 'guru');
+                }
+
+                if (in_array($this->target, ['semua', 'siswa', 'kelas'], true)) {
+                    $query->orWhere(function (Builder $siswa) use ($kelasId) {
+                        $siswa->where('role', 'siswa')->whereHas('siswa', function (Builder $profil) use ($kelasId) {
+                            if ($this->target === 'kelas') {
+                                $profil->where('kelas_id', $kelasId);
+                            }
+                        });
+                    });
+                }
+
+                if (in_array($this->target, ['semua', 'orang_tua', 'kelas'], true)) {
+                    $query->orWhere(function (Builder $wali) use ($kelasId) {
+                        $wali->where('role', 'orang_tua')->whereHas('orangTua.siswas', function (Builder $anak) use ($kelasId) {
+                            if ($this->target === 'kelas') {
+                                $anak->where('kelas_id', $kelasId);
+                            }
+                        });
+                    });
+                }
+            });
+    }
+
+    public function konfirmasiDitutup(): bool
+    {
+        return $this->batas_respons_pada !== null && now()->gte($this->batas_respons_pada);
+    }
+
+    public function konfirmasiDibuka(): bool
+    {
+        return $this->acara_pada !== null
+            && $this->batas_respons_pada !== null
+            && $this->is_aktif
+            && $this->published_at?->lte(now())
+            && ! $this->konfirmasiDitutup();
+    }
+
+    public function lampiran(): HasMany
+    {
+        return $this->hasMany(PengumumanLampiran::class);
+    }
+
+    public function respons(): HasMany
+    {
+        return $this->hasMany(PengumumanRespons::class);
     }
 
     // Accessors
@@ -124,7 +201,7 @@ class Pengumuman extends Model
 
     public function getPublishedAtFormattedAttribute(): ?string
     {
-        return $this->published_at ? $this->published_at->locale('id')->isoFormat('D MMMM YYYY · HH:mm') . ' WIB' : null;
+        return $this->published_at ? $this->published_at->copy()->setTimezone('Asia/Jakarta')->locale('id')->isoFormat('D MMMM YYYY · HH:mm') . ' WIB' : null;
     }
 
     // Relationships

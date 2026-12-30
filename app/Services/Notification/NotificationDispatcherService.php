@@ -62,41 +62,45 @@ class NotificationDispatcherService
             return;
         }
 
-        $query = User::aktif();
+        if ($pengumuman->acara_pada) {
+            $query = $pengumuman->penerimaKonfirmasi();
+        } else {
+            $query = User::aktif();
 
-        switch ($pengumuman->target) {
-            case 'guru':
-                $query->role('guru');
-                break;
+            switch ($pengumuman->target) {
+                case 'guru':
+                    $query->role('guru');
+                    break;
 
-            case 'siswa':
-                $query->role('siswa');
-                break;
+                case 'siswa':
+                    $query->role('siswa');
+                    break;
 
-            case 'orang_tua':
-                $query->role('orang_tua');
-                break;
+                case 'orang_tua':
+                    $query->role('orang_tua');
+                    break;
 
-            case 'kelas':
-                if ($pengumuman->kelas_id) {
-                    $siswaUserIds = Siswa::where('kelas_id', $pengumuman->kelas_id)
-                        ->whereNotNull('user_id')
-                        ->pluck('user_id');
+                case 'kelas':
+                    if ($pengumuman->kelas_id) {
+                        $siswaUserIds = Siswa::where('kelas_id', $pengumuman->kelas_id)
+                            ->whereNotNull('user_id')
+                            ->pluck('user_id');
 
-                    $ortuUserIds = User::role('orang_tua')
-                        ->whereHas('orangTua.siswas', function ($q) use ($pengumuman) {
-                            $q->where('kelas_id', $pengumuman->kelas_id);
-                        })
-                        ->pluck('id');
+                        $ortuUserIds = User::role('orang_tua')
+                            ->whereHas('orangTua.siswas', function ($q) use ($pengumuman) {
+                                $q->where('kelas_id', $pengumuman->kelas_id);
+                            })
+                            ->pluck('id');
 
-                    $query->whereIn('id', $siswaUserIds->merge($ortuUserIds)->unique());
-                }
-                break;
+                        $query->whereIn('id', $siswaUserIds->merge($ortuUserIds)->unique());
+                    }
+                    break;
 
-            case 'semua':
-            default:
-                // Seluruh pengguna terdaftar
-                break;
+                case 'semua':
+                default:
+                    // Seluruh pengguna terdaftar
+                    break;
+            }
         }
 
         // Kecualikan pembuat pengumuman
