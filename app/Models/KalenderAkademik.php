@@ -75,11 +75,8 @@ class KalenderAkademik extends Model
         return $query->where('is_aktif', true);
     }
 
-    public function scopeBulan($query, int $bulan, int $tahun)
+    public function scopeRentang($query, string $start, string $end)
     {
-        $start = Carbon::create($tahun, $bulan, 1)->startOfMonth()->toDateString();
-        $end = Carbon::create($tahun, $bulan, 1)->endOfMonth()->toDateString();
-
         return $query->where(function ($q) use ($start, $end) {
             $q->whereBetween('tanggal_mulai', [$start, $end])
                 ->orWhereBetween('tanggal_selesai', [$start, $end])
@@ -88,6 +85,14 @@ class KalenderAkademik extends Model
                         ->where('tanggal_selesai', '>=', $end);
                 });
         });
+    }
+
+    public function scopeBulan($query, int $bulan, int $tahun)
+    {
+        $start = Carbon::create($tahun, $bulan, 1)->startOfMonth()->toDateString();
+        $end = Carbon::create($tahun, $bulan, 1)->endOfMonth()->toDateString();
+
+        return $this->scopeRentang($query, $start, $end);
     }
 
     public function scopeForUser($query, User $user)

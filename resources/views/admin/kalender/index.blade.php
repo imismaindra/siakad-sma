@@ -230,7 +230,7 @@
                         {{-- Event Badges on this day --}}
                         <div class="space-y-1 my-1 flex-1 overflow-y-auto max-h-[75px] scrollbar-none">
                             @foreach($day['events'] as $ev)
-                                <button type="button" @click='showDetail(@json($ev))'
+                                <button type="button" @click="showDetail({{ \Illuminate\Support\Js::from($ev) }})"
                                     class="w-full text-left px-2 py-1 rounded text-[11px] font-medium truncate block cursor-pointer transition-transform hover:scale-[1.02] border {{ $ev->badge_class }}"
                                     title="{{ $ev->judul }} ({{ $ev->waktu_formatted }})">
                                     <span class="inline-block w-1.5 h-1.5 rounded-full mr-1 {{ $ev->dot_color_class }}"></span>
@@ -318,7 +318,7 @@
                             </td>
                             <td class="text-right">
                                 <div class="inline-flex items-center gap-1.5">
-                                    <button type="button" @click='openEdit(@json($ev))' class="p-1.5 text-slate-600 hover:text-navy-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer" title="Edit Agenda">
+                                    <button type="button" @click="openEdit({{ \Illuminate\Support\Js::from($ev) }})" class="p-1.5 text-slate-600 hover:text-navy-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer" title="Edit Agenda">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
                                     </button>
                                     <form action="{{ route('admin.kalender.destroy', $ev) }}" method="POST" onsubmit="return confirm('Hapus agenda kalender ini?');" class="inline-block">

@@ -7,7 +7,7 @@
     <meta name="description" content="Kelola jadwal, presensi QR, dan rapor dalam satu portal untuk tata usaha, guru, siswa, dan orang tua.">
     <meta property="og:title" content="SIAKAD SMA | Portal akademik sekolah">
     <meta property="og:description" content="Jadwal, presensi QR, dan rapor dalam satu portal untuk sekolah.">
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    @include('shared._favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">

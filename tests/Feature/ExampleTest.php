@@ -14,6 +14,13 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertStatus(200)
+            ->assertSee('favicon.svg', false)
+            ->assertSee('favicon.ico', false);
+
+        $this->get('/login')
+            ->assertStatus(200)
+            ->assertSee('favicon.svg', false)
+            ->assertSee('apple-touch-icon.png', false);
     }
 }

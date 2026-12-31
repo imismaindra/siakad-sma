@@ -28,13 +28,17 @@ class KalenderAkademikSharedController extends Controller
         }
 
         if ($viewMode === 'list') {
-            $events = $query->orderBy('tanggal_mulai', 'asc')
-                ->where('tanggal_mulai', '>=', now()->startOfMonth()->toDateString())
+            $events = $query->bulan($bulan, $tahun)
+                ->orderBy('tanggal_mulai', 'asc')
                 ->paginate(15)
                 ->withQueryString();
             $calendarData = null;
         } else {
-            $events = (clone $query)->bulan($bulan, $tahun)
+            $firstDay = Carbon::create($tahun, $bulan, 1);
+            $startOfCalendar = (clone $firstDay)->startOfWeek(Carbon::MONDAY)->toDateString();
+            $endOfCalendar = (clone $firstDay)->endOfMonth()->endOfWeek(Carbon::SUNDAY)->toDateString();
+
+            $events = (clone $query)->rentang($startOfCalendar, $endOfCalendar)
                 ->orderBy('tanggal_mulai', 'asc')
                 ->get();
 

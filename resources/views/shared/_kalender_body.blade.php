@@ -107,7 +107,7 @@
                         {{-- Event Badges on this day --}}
                         <div class="space-y-1 my-1 flex-1 overflow-y-auto max-h-[75px] scrollbar-none">
                             @foreach($day['events'] as $ev)
-                                <button type="button" @click='showDetail(@json($ev))'
+                                <button type="button" @click="showDetail({{ \Illuminate\Support\Js::from($ev) }})"
                                     class="w-full text-left px-2 py-1 rounded text-[11px] font-medium truncate block cursor-pointer transition-transform hover:scale-[1.02] border {{ $ev->badge_class }}"
                                     title="{{ $ev->judul }} ({{ $ev->waktu_formatted }})">
                                     <span class="inline-block w-1.5 h-1.5 rounded-full mr-1 {{ $ev->dot_color_class }}"></span>

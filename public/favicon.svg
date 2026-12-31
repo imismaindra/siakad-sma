@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="siakad-bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#215645"/>
+      <stop offset="100%" stop-color="#112f25"/>
+    </linearGradient>
+    <linearGradient id="siakad-book" x1="16" y1="20" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f3fad1"/>
+      <stop offset="100%" stop-color="#d5ea95"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#siakad-bg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#e8f2bc" stroke-opacity="0.28" stroke-width="1.5"/>
+  <!-- Academic Spark / Star -->
+  <path d="M32 10.5L34.1 15.2L38.8 17.3L34.1 19.4L32 24.1L29.9 19.4L25.2 17.3L29.9 15.2L32 10.5Z" fill="#f7d35c"/>
+  <!-- SIAKAD Open Book Emblem -->
+  <path d="M32 27.5C27.2 23.8 21.5 22.9 15.5 24.7V45.8C21.3 44 27 44.9 32 48.5C37 44.9 42.7 44 48.5 45.8V24.7C42.5 22.9 36.8 23.8 32 27.5Z" stroke="url(#siakad-book)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 27.5V48.5" stroke="url(#siakad-book)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M21 31.8L25.5 32.8M43 31.8L38.5 32.8M21 37.8L25.5 38.8M43 37.8L38.5 38.8" stroke="#e8f2bc" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

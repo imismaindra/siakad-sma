@@ -334,4 +334,37 @@ class PengumumanDanKalenderTest extends TestCase
         $ortu = User::role('orang_tua')->first();
         $this->actingAs($ortu)->get(route('orang-tua.kalender'))->assertStatus(200)->assertSeeText('Kalender Akademik');
     }
+
+    public function test_non_admin_kalender_shows_past_events_in_grid_and_list_modes(): void
+    {
+        $admin = User::role('admin')->first();
+        $guru = User::role('guru')->first();
+        $siswa = User::role('siswa')->first();
+        $ta = TahunAjaran::aktif()->first();
+
+        $pastMonthDate = now()->subMonthNoOverflow()->startOfMonth()->addDays(10)->toDateString();
+        $pastMonth = (int) now()->subMonthNoOverflow()->month;
+        $pastYear = (int) now()->subMonthNoOverflow()->year;
+
+        KalenderAkademik::create([
+            'tahun_ajaran_id' => $ta->id,
+            'judul' => 'Agenda Bulan Lalu',
+            'kategori' => 'kegiatan',
+            'tanggal_mulai' => $pastMonthDate,
+            'tanggal_selesai' => $pastMonthDate,
+            'target' => 'semua',
+            'is_aktif' => true,
+            'created_by' => $admin->id,
+        ]);
+
+        $this->actingAs($guru)
+            ->get(route('guru.kalender', ['bulan' => $pastMonth, 'tahun' => $pastYear, 'mode' => 'grid']))
+            ->assertOk()
+            ->assertSeeText('Agenda Bulan Lalu');
+
+        $this->actingAs($siswa)
+            ->get(route('siswa.kalender', ['bulan' => $pastMonth, 'tahun' => $pastYear, 'mode' => 'list']))
+            ->assertOk()
+            ->assertSeeText('Agenda Bulan Lalu');
+    }
 }

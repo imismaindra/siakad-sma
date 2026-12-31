@@ -75,17 +75,17 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
-        return $this->hasRole(UserRole::Admin->value);
+        return $this->hasRole(UserRole::Admin->value) || $this->role === UserRole::Admin->value;
     }
 
     public function isGuru(): bool
     {
-        return $this->hasRole(UserRole::Guru->value);
+        return $this->hasRole(UserRole::Guru->value) || $this->role === UserRole::Guru->value;
     }
 
     public function isSiswa(): bool
     {
-        return $this->hasRole(UserRole::Siswa->value);
+        return $this->hasRole(UserRole::Siswa->value) || $this->role === UserRole::Siswa->value;
     }
 
     public function isOrangTua(): bool
