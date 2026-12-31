@@ -144,6 +144,47 @@ class PengumumanDanKalenderTest extends TestCase
         $response->assertSeeText('Pengumuman Sekolah');
     }
 
+    public function test_sidebar_displays_pulsing_unread_pengumuman_badge_and_clears_on_read(): void
+    {
+        $admin = User::role('admin')->first();
+        $guru = User::role('guru')->first();
+
+        $p1 = Pengumuman::create([
+            'user_id' => $admin->id,
+            'judul' => 'Rapat Pertama',
+            'konten' => 'Konten pertama.',
+            'target' => 'guru',
+            'is_aktif' => true,
+            'published_at' => now(),
+        ]);
+        $p2 = Pengumuman::create([
+            'user_id' => $admin->id,
+            'judul' => 'Rapat Kedua',
+            'konten' => 'Konten kedua.',
+            'target' => 'guru',
+            'is_aktif' => true,
+            'published_at' => now(),
+        ]);
+
+        $guru->notify(new PengumumanBaruNotification($p1));
+        $guru->notify(new PengumumanBaruNotification($p2));
+
+        $this->actingAs($guru)->get(route('guru.pengumuman.index'))
+            ->assertOk()
+            ->assertSee('id="sidebar-toggle"', false)
+            ->assertDontSee('id="sidebar-toggle" class="lg:hidden', false)
+            ->assertSee('aria-label="2 pengumuman belum dibaca"', false)
+            ->assertSee('animate-ping', false);
+
+        $this->actingAs($guru)->get(route('guru.pengumuman.show', $p1))
+            ->assertOk()
+            ->assertSee('aria-label="1 pengumuman belum dibaca"', false);
+
+        $this->actingAs($guru)->get(route('guru.pengumuman.show', $p2))
+            ->assertOk()
+            ->assertDontSee('pengumuman belum dibaca', false);
+    }
+
     /**
      * F5-02 & F5-03: Siswa dapat melihat pengumuman kelasnya dan umum.
      */

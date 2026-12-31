@@ -15,6 +15,13 @@
     @stack('styles')
 </head>
 <body class="portal-shell text-[#0B1220] font-sans antialiased min-h-screen flex flex-col">
+    <script>
+        try {
+            if (localStorage.getItem('siakad_sidebar_collapsed') === '1') {
+                document.body.classList.add('sidebar-collapsed');
+            }
+        } catch (e) {}
+    </script>
     <a href="#portal-content" class="siakad-skip">Lewati ke konten utama</a>
     @php($roleLabel = \App\Enums\UserRole::tryFrom(auth()->user()->role)?->label() ?? auth()->user()->role)
 
@@ -69,8 +76,8 @@
         {{-- Anchored Topbar --}}
         <header class="topbar">
             <div class="flex items-center gap-3">
-                {{-- Mobile menu button --}}
-                <button id="sidebar-toggle" class="lg:hidden w-9 h-9 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors" aria-label="Buka menu portal" aria-controls="sidebar" aria-expanded="false">
+                {{-- Sidebar toggle button (Desktop & Mobile) --}}
+                <button id="sidebar-toggle" type="button" class="w-9 h-9 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer" aria-label="Tutup menu portal" title="Buka / tutup sidebar" aria-controls="sidebar" aria-expanded="true">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
                     </svg>

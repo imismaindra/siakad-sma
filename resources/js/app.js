@@ -1,32 +1,53 @@
-// Mobile sidebar & core UI interactions
+// Sidebar (desktop & mobile) & core UI interactions
 document.addEventListener('DOMContentLoaded', function () {
     const sidebarToggle = document.getElementById('sidebar-toggle');
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebar-overlay');
+    const desktopMedia = window.matchMedia('(min-width: 64rem)');
 
-    const setSidebarOpen = (open) => {
+    const syncToggleState = () => {
+        if (!sidebarToggle || !sidebar) return;
+        const isOpen = desktopMedia.matches
+            ? !document.body.classList.contains('sidebar-collapsed')
+            : sidebar.classList.contains('open');
+        sidebarToggle.setAttribute('aria-expanded', String(isOpen));
+        sidebarToggle.setAttribute('aria-label', isOpen ? 'Tutup menu portal' : 'Buka menu portal');
+    };
+
+    const setMobileSidebarOpen = (open) => {
         sidebar?.classList.toggle('open', open);
         overlay?.classList.toggle('active', open);
-        sidebarToggle?.setAttribute('aria-expanded', String(open));
-        sidebarToggle?.setAttribute('aria-label', open ? 'Tutup menu portal' : 'Buka menu portal');
+        syncToggleState();
     };
 
     if (sidebarToggle && sidebar) {
-        const closeSidebar = () => {
-            setSidebarOpen(false);
+        syncToggleState();
+
+        const closeMobileSidebar = () => {
+            setMobileSidebarOpen(false);
             sidebarToggle.focus();
         };
 
         sidebarToggle.addEventListener('click', () => {
+            if (desktopMedia.matches) {
+                const collapsed = document.body.classList.toggle('sidebar-collapsed');
+                try {
+                    localStorage.setItem('siakad_sidebar_collapsed', collapsed ? '1' : '0');
+                } catch (e) {}
+                syncToggleState();
+                return;
+            }
+
             const open = !sidebar.classList.contains('open');
-            setSidebarOpen(open);
+            setMobileSidebarOpen(open);
             if (open) (sidebar.querySelector('.sidebar-link.active') ?? sidebar.querySelector('a'))?.focus();
         });
-        overlay?.addEventListener('click', closeSidebar);
-        window.matchMedia('(min-width: 64rem)').addEventListener('change', () => setSidebarOpen(false));
+
+        overlay?.addEventListener('click', closeMobileSidebar);
+        desktopMedia.addEventListener('change', () => setMobileSidebarOpen(false));
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && sidebar.classList.contains('open')) {
-                closeSidebar();
+            if (event.key === 'Escape' && !desktopMedia.matches && sidebar.classList.contains('open')) {
+                closeMobileSidebar();
             }
         });
     }

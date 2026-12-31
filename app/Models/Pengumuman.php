@@ -93,6 +93,11 @@ class Pengumuman extends Model
     public function muatDetail(User $user): void
     {
         $this->load(['lampiran', 'pembuat', 'respons' => fn ($query) => $query->where('user_id', $user->id)]);
+
+        $user->unreadNotifications()
+            ->where('data->type', 'pengumuman_baru')
+            ->where('data->pengumuman_id', $this->id)
+            ->update(['read_at' => now()]);
     }
 
     public function ditujukanKepada(User $user): bool
