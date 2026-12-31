@@ -35,8 +35,8 @@
         </div>
 
         {{-- Active User Snapshot --}}
-        <div class="mx-3 mt-3 mb-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/8">
-            <div class="flex items-center gap-2.5">
+        <div class="sidebar-user mx-3 mt-3 mb-1 px-3 py-2.5 rounded-lg bg-white/5 border border-white/8">
+            <div class="sidebar-user-inner flex items-center gap-2.5">
                 @if(auth()->user()->getFotoUrl())
                     <img src="{{ auth()->user()->getFotoUrl() }}" alt="Foto Profile" class="w-8 h-8 rounded-full object-cover shrink-0 ring-1 ring-white/10">
                 @else
@@ -44,7 +44,7 @@
                         {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
                     </div>
                 @endif
-                <div class="min-w-0 flex-1">
+                <div class="sidebar-user-meta min-w-0 flex-1">
                     <p class="text-white text-xs font-semibold truncate leading-tight">{{ auth()->user()->name }}</p>
                     <p class="text-[#c6d6c8] text-[10.5px] font-medium capitalize mt-0.5">{{ $roleLabel }}</p>
                 </div>

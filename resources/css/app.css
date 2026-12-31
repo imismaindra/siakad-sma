@@ -122,8 +122,9 @@ body {
     display: flex;
     flex-direction: column;
     border-right: 1px solid rgba(255, 255, 255, 0.08);
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
+    transition: width 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
     overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .sidebar-brand {
@@ -643,15 +644,64 @@ body {
     margin-top: 0.25rem;
 }
 
-/* ===================== DESKTOP COLLAPSIBLE SIDEBAR ===================== */
+/* ===================== DESKTOP COLLAPSIBLE ICON-RAIL SIDEBAR ===================== */
 @media (width >= 64rem) {
     body.sidebar-collapsed .sidebar {
-        visibility: hidden;
-        transform: translateX(-100%);
-        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.25s;
+        width: 76px;
     }
     body.sidebar-collapsed .main-content {
-        margin-left: 0;
+        margin-left: 76px;
+    }
+    body.sidebar-collapsed .sidebar-brand {
+        justify-content: center;
+        padding-inline: 0.75rem;
+    }
+    body.sidebar-collapsed .siakad-brand > span:not(.siakad-brand-mark) {
+        display: none;
+    }
+    body.sidebar-collapsed .sidebar-user {
+        margin-inline: 0.75rem;
+        padding-inline: 0.5rem;
+    }
+    body.sidebar-collapsed .sidebar-user-inner {
+        justify-content: center;
+    }
+    body.sidebar-collapsed .sidebar-user-meta {
+        display: none;
+    }
+    body.sidebar-collapsed .sidebar-section-label {
+        height: 1px;
+        padding: 0;
+        margin: 0.65rem 0.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        font-size: 0;
+        overflow: hidden;
+    }
+    body.sidebar-collapsed .sidebar-link {
+        position: relative;
+        justify-content: center;
+        padding: 0.62rem;
+    }
+    body.sidebar-collapsed .sidebar-link > span:not(.sidebar-badge) {
+        display: none;
+    }
+    body.sidebar-collapsed .sidebar-link svg {
+        width: 20px;
+        height: 20px;
+    }
+    body.sidebar-collapsed .sidebar-link .sidebar-badge {
+        position: absolute;
+        top: 2px;
+        right: 4px;
+        margin: 0;
+        transform: scale(0.85);
+    }
+    body.sidebar-collapsed .sidebar-footer button {
+        justify-content: center;
+        padding-inline: 0.5rem;
+    }
+    body.sidebar-collapsed .sidebar-footer button > span {
+        display: none;
     }
 }
 

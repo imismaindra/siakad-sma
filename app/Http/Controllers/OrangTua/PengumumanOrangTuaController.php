@@ -13,7 +13,7 @@ class PengumumanOrangTuaController extends Controller
     /**
      * Tampilkan daftar pengumuman untuk orang tua dan kelas anak aktif (F4-05).
      */
-    public function index()
+    public function index(Request $request)
     {
         $orangTua = Auth::user()->orangTua;
         if (! $orangTua) {
@@ -27,8 +27,10 @@ class PengumumanOrangTuaController extends Controller
 
         $activeId = session('active_anak_id');
         $activeSiswa = $siswas->firstWhere('id', $activeId) ?? $siswas->first();
+        $search = $request->get('search');
+        $userId = Auth::id();
 
-        $pengumumans = Pengumuman::aktif()
+        $baseQuery = Pengumuman::aktif()
             ->where(function ($q) use ($activeSiswa) {
                 $q->whereIn('target', ['semua', 'orang_tua']);
                 if ($activeSiswa && $activeSiswa->kelas_id) {
@@ -37,12 +39,21 @@ class PengumumanOrangTuaController extends Controller
                     });
                 }
             })
-            ->with(['pembuat', 'kelas'])
+            ->with(['pembuat', 'kelas', 'respons' => fn ($q) => $q->where('user_id', $userId)])
             ->withCount('lampiran')
-            ->latest('published_at')
-            ->paginate(10);
+            ->filterPencarian($search);
 
-        return view('orang-tua.pengumuman', compact('siswas', 'activeSiswa', 'pengumumans'));
+        $pengumumans = (clone $baseQuery)
+            ->untukAktifDanMendatang()
+            ->paginate(10)
+            ->withQueryString();
+
+        $pengumumanLewat = (clone $baseQuery)
+            ->acaraSudahLewat()
+            ->take(20)
+            ->get();
+
+        return view('orang-tua.pengumuman', compact('siswas', 'activeSiswa', 'pengumumans', 'pengumumanLewat', 'search'));
     }
 
     /**

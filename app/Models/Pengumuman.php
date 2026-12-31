@@ -64,6 +64,62 @@ class Pengumuman extends Model
         return $query->where('is_aktif', true)->whereNotNull('published_at');
     }
 
+    public function scopeFilterPencarian(Builder $query, ?string $search): Builder
+    {
+        if (! $search) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($search) {
+            $q->where('judul', 'like', "%{$search}%")
+                ->orWhere('konten', 'like', "%{$search}%");
+        });
+    }
+
+    public function scopeUntukAktifDanMendatang(Builder $query): Builder
+    {
+        $sekarang = now();
+        $batasBerjalan = $sekarang->copy()->subHours(3);
+
+        return $query
+            ->where(function (Builder $q) use ($batasBerjalan) {
+                $q->whereNull('acara_pada')
+                    ->orWhere('acara_pada', '>=', $batasBerjalan);
+            })
+            ->orderByRaw(
+                'CASE WHEN acara_pada IS NOT NULL AND acara_pada <= ? THEN 0 WHEN acara_pada IS NOT NULL THEN 1 ELSE 2 END ASC',
+                [$sekarang]
+            )
+            ->orderByRaw('CASE WHEN acara_pada IS NOT NULL THEN acara_pada END ASC')
+            ->latest('published_at');
+    }
+
+    public function scopeAcaraSudahLewat(Builder $query): Builder
+    {
+        return $query
+            ->whereNotNull('acara_pada')
+            ->where('acara_pada', '<', now()->subHours(3))
+            ->latest('acara_pada');
+    }
+
+    public function statusAcara(): ?string
+    {
+        if (! $this->acara_pada) {
+            return null;
+        }
+
+        $sekarang = now();
+        if ($this->acara_pada->gt($sekarang)) {
+            return 'akan_datang';
+        }
+
+        if ($this->acara_pada->gte($sekarang->copy()->subHours(3))) {
+            return 'sedang_berjalan';
+        }
+
+        return 'sudah_lewat';
+    }
+
     public function scopeForUser($query, User $user)
     {
         return $query->aktif()->where(function ($q) use ($user) {

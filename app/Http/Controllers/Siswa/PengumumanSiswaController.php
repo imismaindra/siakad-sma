@@ -20,8 +20,9 @@ class PengumumanSiswaController extends Controller
         }
 
         $search = $request->get('search');
+        $userId = Auth::id();
 
-        $query = Pengumuman::aktif()
+        $baseQuery = Pengumuman::aktif()
             ->where(function ($q) use ($siswa) {
                 $q->whereIn('target', ['semua', 'siswa']);
                 if ($siswa->kelas_id) {
@@ -30,20 +31,21 @@ class PengumumanSiswaController extends Controller
                     });
                 }
             })
-            ->with(['pembuat', 'kelas'])
+            ->with(['pembuat', 'kelas', 'respons' => fn ($q) => $q->where('user_id', $userId)])
             ->withCount('lampiran')
-            ->latest('published_at');
+            ->filterPencarian($search);
 
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('judul', 'like', "%{$search}%")
-                    ->orWhere('konten', 'like', "%{$search}%");
-            });
-        }
+        $pengumumans = (clone $baseQuery)
+            ->untukAktifDanMendatang()
+            ->paginate(10)
+            ->withQueryString();
 
-        $pengumumans = $query->paginate(10)->withQueryString();
+        $pengumumanLewat = (clone $baseQuery)
+            ->acaraSudahLewat()
+            ->take(20)
+            ->get();
 
-        return view('siswa.pengumuman.index', compact('pengumumans', 'siswa', 'search'));
+        return view('siswa.pengumuman.index', compact('pengumumans', 'pengumumanLewat', 'siswa', 'search'));
     }
 
     /**

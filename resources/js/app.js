@@ -23,6 +23,17 @@ document.addEventListener('DOMContentLoaded', function () {
     if (sidebarToggle && sidebar) {
         syncToggleState();
 
+        sidebar.querySelectorAll('.sidebar-link').forEach((link) => {
+            if (!link.hasAttribute('title')) {
+                const label = link.querySelector('span:not(.sidebar-badge)')?.textContent?.trim();
+                if (label) link.setAttribute('title', label);
+            }
+        });
+        const logoutBtn = sidebar.querySelector('.sidebar-footer button');
+        if (logoutBtn && !logoutBtn.hasAttribute('title')) {
+            logoutBtn.setAttribute('title', 'Keluar');
+        }
+
         const closeMobileSidebar = () => {
             setMobileSidebarOpen(false);
             sidebarToggle.focus();

@@ -144,6 +144,91 @@ class PengumumanDanKalenderTest extends TestCase
         $response->assertSeeText('Pengumuman Sekolah');
     }
 
+    public function test_recipient_pengumuman_prioritizes_ongoing_and_upcoming_events_and_collapses_past_events(): void
+    {
+        $admin = User::role('admin')->first();
+        $guru = User::role('guru')->first();
+
+        Pengumuman::create([
+            'user_id' => $admin->id,
+            'judul' => 'Info Biasa Tanpa Acara',
+            'konten' => 'Pengumuman umum.',
+            'target' => 'guru',
+            'is_aktif' => true,
+            'published_at' => now(),
+        ]);
+
+        Pengumuman::create([
+            'user_id' => $admin->id,
+            'judul' => 'Acara Minggu Depan',
+            'konten' => 'Acara lebih jauh.',
+            'target' => 'guru',
+            'is_aktif' => true,
+            'published_at' => now(),
+            'acara_pada' => now()->addDays(7),
+            'batas_respons_pada' => now()->addDays(6),
+        ]);
+
+        Pengumuman::create([
+            'user_id' => $admin->id,
+            'judul' => 'Acara Besok Pagi',
+            'konten' => 'Acara lebih dekat.',
+            'target' => 'guru',
+            'is_aktif' => true,
+            'published_at' => now(),
+            'acara_pada' => now()->addDay(),
+            'batas_respons_pada' => now()->addHours(12),
+        ]);
+
+        Pengumuman::create([
+            'user_id' => $admin->id,
+            'judul' => 'Acara Sedang Berlangsung',
+            'konten' => 'Baru dimulai satu jam lalu.',
+            'target' => 'guru',
+            'is_aktif' => true,
+            'published_at' => now()->subDays(2),
+            'acara_pada' => now()->subHour(),
+            'batas_respons_pada' => now()->subDay(),
+        ]);
+
+        Pengumuman::create([
+            'user_id' => $admin->id,
+            'judul' => 'Acara Kemarin Sudah Lewat',
+            'konten' => 'Acara lama.',
+            'target' => 'guru',
+            'is_aktif' => true,
+            'published_at' => now()->subDays(5),
+            'acara_pada' => now()->subDay(),
+            'batas_respons_pada' => now()->subDays(2),
+        ]);
+
+        $response = $this->actingAs($guru)->get(route('guru.pengumuman.index'));
+        $response->assertOk()
+            ->assertViewHas('pengumumans', function ($paginator) {
+                $titles = collect($paginator->items())->pluck('judul')->all();
+                $ongoingIndex = array_search('Acara Sedang Berlangsung', $titles, true);
+                $tomorrowIndex = array_search('Acara Besok Pagi', $titles, true);
+                $nextWeekIndex = array_search('Acara Minggu Depan', $titles, true);
+                $generalIndex = array_search('Info Biasa Tanpa Acara', $titles, true);
+
+                return $ongoingIndex !== false
+                    && $tomorrowIndex !== false
+                    && $nextWeekIndex !== false
+                    && $generalIndex !== false
+                    && $ongoingIndex < $tomorrowIndex
+                    && $tomorrowIndex < $nextWeekIndex
+                    && $nextWeekIndex < $generalIndex
+                    && ! in_array('Acara Kemarin Sudah Lewat', $titles, true);
+            })
+            ->assertViewHas('pengumumanLewat', function ($past) {
+                return $past->pluck('judul')->contains('Acara Kemarin Sudah Lewat');
+            })
+            ->assertSeeText('Sedang Berjalan')
+            ->assertSeeText('Akan Datang')
+            ->assertSeeText('Acara yang Sudah Lewat')
+            ->assertSeeText('Sudah Lewat');
+    }
+
     public function test_sidebar_displays_pulsing_unread_pengumuman_badge_and_clears_on_read(): void
     {
         $admin = User::role('admin')->first();
