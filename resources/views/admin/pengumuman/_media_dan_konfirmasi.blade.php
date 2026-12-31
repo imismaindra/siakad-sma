@@ -55,19 +55,11 @@
 
 <fieldset class="rounded-xl border border-[#dce2d7] p-4">
     <legend class="px-2 font-display text-base font-bold text-[#173e32]">Konfirmasi kehadiran</legend>
-    <p id="acara-help" class="mb-3 text-sm text-slate-600">Isi waktu acara untuk mengaktifkan konfirmasi. Jika batas dikosongkan, sistem menutup respons 24 jam sebelum acara. Penerima tanpa respons akan dianggap tidak hadir.</p>
-    <div class="grid gap-3 sm:grid-cols-2">
-        <div class="min-w-0">
-            <label for="acara_pada" class="form-label">Waktu acara (WIB)</label>
-            <input id="acara_pada" name="acara_pada" type="datetime-local" class="form-input w-full min-w-0" aria-describedby="acara-help"
-                value="{{ old('acara_pada', $pengumuman?->acara_pada?->copy()->setTimezone('Asia/Jakarta')->format('Y-m-d\TH:i')) }}">
-            @error('acara_pada') <p class="text-sm text-rose-700" role="alert">{{ $message }}</p> @enderror
-        </div>
-        <div class="min-w-0">
-            <label for="batas_respons_pada" class="form-label">Batas konfirmasi (WIB)</label>
-            <input id="batas_respons_pada" name="batas_respons_pada" type="datetime-local" class="form-input w-full min-w-0" aria-describedby="acara-help"
-                value="{{ old('batas_respons_pada', $pengumuman?->batas_respons_pada?->copy()->setTimezone('Asia/Jakarta')->format('Y-m-d\TH:i')) }}">
-            @error('batas_respons_pada') <p class="text-sm text-rose-700" role="alert">{{ $message }}</p> @enderror
-        </div>
+    <p id="acara-help" class="mb-3 text-sm text-slate-600">Isi waktu acara untuk mengaktifkan konfirmasi. Batas konfirmasi dihitung otomatis dan ditutup 24 jam sebelum waktu acara. Penerima tanpa respons akan dianggap tidak hadir.</p>
+    <div class="max-w-md">
+        <label for="acara_pada" class="form-label">Waktu acara (WIB)</label>
+        <input id="acara_pada" name="acara_pada" type="datetime-local" class="form-input w-full min-w-0" aria-describedby="acara-help"
+            value="{{ old('acara_pada', $pengumuman?->acara_pada?->copy()->setTimezone('Asia/Jakarta')->format('Y-m-d\TH:i')) }}">
+        @error('acara_pada') <p class="text-sm text-rose-700" role="alert">{{ $message }}</p> @enderror
     </div>
 </fieldset>

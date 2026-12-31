@@ -91,35 +91,26 @@
             @include('admin.pengumuman._media_dan_konfirmasi')
 
             {{-- Pengaturan Status & Notifikasi Email --}}
-            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 space-y-4">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="space-y-3">
-                        <div class="flex items-start gap-3">
-                            <input type="hidden" name="is_aktif" value="0">
-                            <input type="checkbox" id="is_aktif" name="is_aktif" value="1" {{ old('is_aktif', true) ? 'checked' : '' }}
-                                class="mt-1 h-4 w-4 rounded border-slate-300 text-navy-900 focus:ring-gold-500" />
-                            <label for="is_aktif" class="text-xs text-slate-700 cursor-pointer select-none">
-                                <span class="font-semibold text-navy-900 block">Langsung Tayangkan</span>
-                                Pengumuman dapat langsung dilihat oleh target sasaran saat disimpan.
-                            </label>
-                        </div>
-
-                        <div class="flex items-start gap-3">
-                            <input type="hidden" name="kirim_email" value="0">
-                            <input type="checkbox" id="kirim_email" name="kirim_email" value="1" {{ old('kirim_email', true) ? 'checked' : '' }}
-                                class="mt-1 h-4 w-4 rounded border-slate-300 text-navy-900 focus:ring-gold-500" />
-                            <label for="kirim_email" class="text-xs text-slate-700 cursor-pointer select-none">
-                                <span class="font-semibold text-navy-900 block">Kirimkan Notifikasi ke Email Penerima</span>
-                                Kirim ringkasan dan tautan untuk membuka pengumuman di portal.
-                            </label>
-                        </div>
+                    <div class="flex items-start gap-3">
+                        <input type="hidden" name="is_aktif" value="0">
+                        <input type="checkbox" id="is_aktif" name="is_aktif" value="1" {{ old('is_aktif', true) ? 'checked' : '' }}
+                            class="mt-1 h-4 w-4 rounded border-slate-300 text-navy-900 focus:ring-gold-500" />
+                        <label for="is_aktif" class="text-xs text-slate-700 cursor-pointer select-none">
+                            <span class="font-semibold text-navy-900 block">Langsung Tayangkan</span>
+                            Pengumuman dapat langsung dilihat oleh target sasaran saat disimpan.
+                        </label>
                     </div>
 
-                    <div>
-                        <label for="published_at" class="block text-xs font-semibold text-navy-900 uppercase tracking-wider mb-1.5">Waktu terbit (WIB, opsional)</label>
-                        <input type="hidden" name="waktu_terbit_wib" value="1">
-                        <input type="datetime-local" id="published_at" name="published_at" value="{{ old('published_at') }}"
-                            class="w-full rounded-xl border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-gold-500 focus:ring-gold-500" />
+                    <div class="flex items-start gap-3">
+                        <input type="hidden" name="kirim_email" value="0">
+                        <input type="checkbox" id="kirim_email" name="kirim_email" value="1" {{ old('kirim_email', true) ? 'checked' : '' }}
+                            class="mt-1 h-4 w-4 rounded border-slate-300 text-navy-900 focus:ring-gold-500" />
+                        <label for="kirim_email" class="text-xs text-slate-700 cursor-pointer select-none">
+                            <span class="font-semibold text-navy-900 block">Kirimkan Notifikasi ke Email Penerima</span>
+                            Kirim ringkasan dan tautan untuk membuka pengumuman di portal.
+                        </label>
                     </div>
                 </div>
             </div>

@@ -106,10 +106,7 @@ class PengumumanController extends Controller
             'kelas_id' => ['nullable', 'required_if:target,kelas', 'exists:kelas,id'],
             'is_aktif' => ['boolean'],
             'kirim_email' => ['boolean'],
-            'published_at' => ['nullable', 'date'],
-            'waktu_terbit_wib' => ['boolean'],
-            'acara_pada' => ['nullable', 'required_with:batas_respons_pada', 'date_format:Y-m-d\TH:i'],
-            'batas_respons_pada' => ['nullable', 'date_format:Y-m-d\TH:i'],
+            'acara_pada' => ['nullable', 'date_format:Y-m-d\TH:i'],
             'gambar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:5120'],
             'dokumen' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip', 'max:10240'],
             'lampiran' => ['nullable', 'array', 'max:5'],
@@ -131,9 +128,7 @@ class PengumumanController extends Controller
 
                 $isAktif = $request->boolean('is_aktif', true);
                 $publish = ! $pengumuman->is_aktif && $isAktif;
-                $publishedAt = ! empty($validated['published_at'])
-                    ? CarbonImmutable::parse($validated['published_at'], $request->boolean('waktu_terbit_wib') ? 'Asia/Jakarta' : config('app.timezone'))->utc()
-                    : ($isAktif ? ($pengumuman->published_at ?? now()) : null);
+                $publishedAt = $isAktif ? ($pengumuman->published_at ?? now()) : $pengumuman->published_at;
                 [$acara, $batas] = $this->jadwalKonfirmasi($validated, $publishedAt, $pengumuman);
 
                 if ($request->boolean('hapus_gambar') || $request->hasFile('gambar')) {
@@ -219,17 +214,11 @@ class PengumumanController extends Controller
         }
 
         $acara = CarbonImmutable::parse($validated['acara_pada'], 'Asia/Jakarta')->utc();
-        $batas = ! empty($validated['batas_respons_pada'])
-            ? CarbonImmutable::parse($validated['batas_respons_pada'], 'Asia/Jakarta')->utc()
-            : $acara->subDay();
-
-        if ($batas->gt($acara)) {
-            throw ValidationException::withMessages(['batas_respons_pada' => 'Batas konfirmasi tidak boleh setelah waktu acara.']);
-        }
+        $batas = $acara->subDay();
 
         $awal = $publishedAt ? CarbonImmutable::parse($publishedAt) : now();
         if ($batas->lte($awal)) {
-            throw ValidationException::withMessages(['batas_respons_pada' => 'Pilih batas konfirmasi setelah waktu terbit pengumuman.']);
+            throw ValidationException::withMessages(['acara_pada' => 'Waktu acara minimal 24 jam setelah waktu terbit pengumuman karena batas konfirmasi ditutup otomatis 24 jam sebelum acara.']);
         }
 
         return [$acara, $batas];

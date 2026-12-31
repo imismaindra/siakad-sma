@@ -36,7 +36,10 @@ class PengumumanLampiranDanKehadiranTest extends TestCase
         $siswa = $this->akun('siswa');
 
         $this->actingAs($admin)->get(route('admin.pengumuman.create'))
-            ->assertOk()->assertSee('name="lampiran[]" multiple', false);
+            ->assertOk()
+            ->assertSee('name="lampiran[]" multiple', false)
+            ->assertDontSee('name="batas_respons_pada"', false)
+            ->assertDontSee('name="published_at"', false);
 
         $this->actingAs($admin)->post(route('admin.pengumuman.store'), [
             'judul' => 'Rapat Guru',
@@ -163,31 +166,29 @@ class PengumumanLampiranDanKehadiranTest extends TestCase
         $this->actingAs($student)->post($url, ['pilihan' => 'tidak_hadir'])->assertNotFound();
     }
 
-    public function test_event_deadline_must_be_between_publication_and_event(): void
+    public function test_event_deadline_is_calculated_automatically_from_event_time(): void
     {
         $admin = $this->akun('admin');
         $data = [
             'judul' => 'Pertemuan',
             'konten' => 'Konfirmasi kehadiran.',
             'target' => 'semua',
-            'waktu_terbit_wib' => 1,
-            'published_at' => '2027-01-10T09:00',
             'acara_pada' => '2027-01-10T12:00',
         ];
 
         $this->actingAs($admin)->post(route('admin.pengumuman.store'), $data)
-            ->assertSessionHasErrors('batas_respons_pada');
-        $this->actingAs($admin)->post(route('admin.pengumuman.store'), $data + [
-            'batas_respons_pada' => '2027-01-10T13:00',
-        ])->assertSessionHasErrors('batas_respons_pada');
+            ->assertSessionHasErrors('acara_pada');
 
-        $this->actingAs($admin)->post(route('admin.pengumuman.store'), $data + [
-            'batas_respons_pada' => '2027-01-10T11:00',
-        ])->assertRedirect(route('admin.pengumuman.index'));
+        $this->actingAs($admin)->post(route('admin.pengumuman.store'), array_merge($data, [
+            'acara_pada' => '2027-01-11T10:00',
+            'batas_respons_pada' => '2027-01-11T09:00',
+        ]))->assertRedirect(route('admin.pengumuman.index'));
+
         $pengumuman = Pengumuman::where('judul', 'Pertemuan')->sole();
-        $this->assertSame('2027-01-10 04:00:00', $pengumuman->batas_respons_pada->toDateTimeString());
-        $this->assertSame('2027-01-10 02:00:00', $pengumuman->published_at->toDateTimeString());
-        $this->assertFalse($pengumuman->konfirmasiDibuka());
+        $this->assertSame('2027-01-11 03:00:00', $pengumuman->acara_pada->toDateTimeString());
+        $this->assertSame('2027-01-10 03:00:00', $pengumuman->batas_respons_pada->toDateTimeString());
+        $this->assertSame('2027-01-10 01:00:00', $pengumuman->published_at->toDateTimeString());
+        $this->assertTrue($pengumuman->konfirmasiDibuka());
     }
 
     private function akun(string $role, ?string $name = null): User

@@ -56,7 +56,6 @@ class PengumumanDanKalenderTest extends TestCase
             'konten' => 'Diberitahukan bahwa seluruh kegiatan belajar mengajar diliburkan dalam rangka Hari Guru.',
             'target' => 'semua',
             'is_aktif' => 1,
-            'published_at' => now()->format('Y-m-d\TH:i'),
         ];
 
         $response = $this->actingAs($admin)->post(route('admin.pengumuman.store'), $payload);
