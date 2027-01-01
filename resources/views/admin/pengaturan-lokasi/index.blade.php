@@ -1,6 +1,8 @@
 @extends('layouts.admin')
 
 @section('title', 'Pengaturan Lokasi Sekolah & Geofencing')
+@section('breadcrumb-parent', 'Sistem & Keamanan')
+@section('breadcrumb-current', 'Lokasi & Geofence')
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
@@ -18,18 +20,10 @@
 <div class="space-y-6 animate-fade-in-up" x-data="pengaturanLokasiApp()">
     
     {{-- Header --}}
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-        <div>
-            <div class="flex items-center gap-2">
-                <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 font-semibold">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                    </svg>
-                </span>
-                <h1 class="text-xl font-bold text-slate-800">Pengaturan Lokasi & Geofencing (F2)</h1>
-            </div>
-            <p class="text-sm text-slate-500 mt-1">
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Lokasi Sekolah & Geofence</h1>
+            <p class="page-subtitle">
                 Atur titik koordinat sekolah, radius toleransi absensi, dan parameter deteksi <em>Fake Location / Mock GPS</em>.
             </p>
         </div>

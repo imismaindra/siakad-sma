@@ -9,14 +9,13 @@
 <div class="space-y-6 animate-fade-in-up">
 
     {{-- Header --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-white text-navy-800 ring-1 ring-black/5">Rombongan belajar</p>
-            <h1 class="page-title font-display !text-3xl mt-3">Kelas {{ $kelas->nama_kelas }}.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Kelas {{ $kelas->nama_kelas }}</h1>
             <p class="page-subtitle">Wali kelas, daya tampung, siswa, dan jadwal dalam satu layar.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            <a href="{{ route('admin.kelas.edit', $kelas) }}" class="group inline-flex items-center gap-3 rounded-full bg-navy-800 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-700 active:scale-[0.98]">
+            <a href="{{ route('admin.kelas.edit', $kelas) }}" class="btn-primary">
                 Edit kelas
                 <span class="w-8 h-8 rounded-full bg-gold-500 text-navy-900 flex items-center justify-center transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
@@ -87,7 +86,7 @@
 
                 {{-- Siswa --}}
                 <div id="tab-siswa" class="tab-content mt-3">
-                    <div class="overflow-x-auto">
+                    <div class="admin-table-scroll overflow-x-auto" tabindex="0" role="region" aria-label="Tabel data">
                         <table class="data-table">
                             <thead>
                                 <tr>
@@ -154,7 +153,7 @@
 
                 {{-- Jadwal --}}
                 <div id="tab-jadwal" class="tab-content hidden mt-3">
-                    <div class="overflow-x-auto">
+                    <div class="admin-table-scroll overflow-x-auto" tabindex="0" role="region" aria-label="Tabel data">
                         <table class="data-table">
                             <thead>
                                 <tr>

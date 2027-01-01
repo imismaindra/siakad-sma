@@ -34,9 +34,8 @@
 }">
 
     {{-- Header --}}
-    <div>
-        <p class="inline-flex rounded-full bg-white px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-navy-800 ring-1 ring-black/5">Portal Monitoring (F4)</p>
-        <h1 class="page-title font-display !text-3xl mt-3">Edit Akun Orang Tua.</h1>
+    <div class="admin-heading">
+        <h1 class="admin-heading-title">Edit Akun Orang Tua</h1>
         <p class="page-subtitle">Perbarui data profil wali murid, kredensial login, dan sinkronkan tautan siswa.</p>
     </div>
 
@@ -56,7 +55,7 @@
         @method('PUT')
 
         {{-- Section 1: Kredensial Akun --}}
-        <div class="rounded-[2rem] bg-white p-6 shadow-sm border border-slate-100 space-y-4">
+        <div class="admin-panel bg-white p-6 shadow-sm border border-slate-100 space-y-4">
             <h3 class="text-base font-bold text-navy-900 border-b border-slate-100 pb-3">1. Kredensial Login Akun</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -83,7 +82,7 @@
         </div>
 
         {{-- Section 2: Biodata Orang Tua --}}
-        <div class="rounded-[2rem] bg-white p-6 shadow-sm border border-slate-100 space-y-4">
+        <div class="admin-panel bg-white p-6 shadow-sm border border-slate-100 space-y-4">
             <h3 class="text-base font-bold text-navy-900 border-b border-slate-100 pb-3">2. Biodata & Kontak</h3>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
@@ -112,7 +111,7 @@
         </div>
 
         {{-- Section 3: Tautan Siswa (Anak) --}}
-        <div class="rounded-[2rem] bg-white p-6 shadow-sm border border-slate-100 space-y-4">
+        <div class="admin-panel bg-white p-6 shadow-sm border border-slate-100 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
                     <h3 class="text-base font-bold text-navy-900">3. Tautan Siswa yang Dipantau</h3>

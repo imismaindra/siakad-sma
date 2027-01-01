@@ -9,33 +9,30 @@
 <div class="space-y-6 animate-fade-in-up">
 
     {{-- Page Header --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full bg-white px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-navy-800 ring-1 ring-black/5">Data Siswa</p>
-            <h1 class="page-title font-display !text-3xl mt-3">Data Siswa.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Data Siswa</h1>
             <p class="page-subtitle">Kelola informasi murid, pembagian kelas, riwayat absensi, dan nilai akademik.</p>
         </div>
-        <a href="{{ route('admin.siswa.create') }}" class="group inline-flex items-center gap-3 rounded-full bg-navy-800 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-900">
+        <a href="{{ route('admin.siswa.create') }}" class="btn-primary">
             Tambah Siswa
-            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gold-500 text-navy-900 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:bg-gold-400">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
-                </svg>
-            </span>
+            <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
         </a>
     </div>
 
     {{-- Toolbar --}}
-    <form action="{{ route('admin.siswa.index') }}" method="GET" id="search-filter-form" class="rounded-[2rem] bg-white p-2 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-black/5">
+    <form action="{{ route('admin.siswa.index') }}" method="GET" id="search-filter-form" class="admin-filter bg-white p-2">
         <div class="flex flex-col gap-3 p-2 lg:flex-row lg:items-center">
             <div class="relative flex-1">
                 <svg class="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
                 </svg>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama lengkap, NIS, atau NISN..."
+                <input type="text" name="search" aria-label="Pencarian" value="{{ request('search') }}" placeholder="Cari nama lengkap, NIS, atau NISN..."
                     class="w-full rounded-full border-slate-200 bg-slate-50 py-2.5 pl-12 pr-5 text-sm font-medium text-navy-900 placeholder:font-normal placeholder:text-slate-500 focus:border-gold-500 focus:ring-gold-500" />
             </div>
-            <select name="tahun_ajaran_id" onchange="document.getElementById('search-filter-form').submit()" class="rounded-full border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-navy-900 focus:border-gold-500 focus:ring-gold-500">
+            <select name="tahun_ajaran_id" aria-label="Tahun ajaran" onchange="document.getElementById('search-filter-form').submit()" class="rounded-full border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-navy-900 focus:border-gold-500 focus:ring-gold-500">
                 <option value="all" {{ $tahunAjaranId === 'all' ? 'selected' : '' }}>Semua Siswa (Semua Tahun Ajaran)</option>
                 <option value="tanpa_kelas" {{ $tahunAjaranId === 'tanpa_kelas' ? 'selected' : '' }}>Siswa Tanpa Kelas</option>
                 <optgroup label="Berdasarkan Tahun Ajaran">
@@ -46,7 +43,7 @@
                     @endforeach
                 </optgroup>
             </select>
-            <select name="kelas_id" onchange="document.getElementById('search-filter-form').submit()" class="rounded-full border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-navy-900 focus:border-gold-500 focus:ring-gold-500">
+            <select name="kelas_id" aria-label="Kelas" onchange="document.getElementById('search-filter-form').submit()" class="rounded-full border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-navy-900 focus:border-gold-500 focus:ring-gold-500">
                 <option value="">Semua Kelas</option>
                 @foreach($kelas as $k)
                     <option value="{{ $k->id }}" {{ $k->id == $kelasId ? 'selected' : '' }}>
@@ -54,7 +51,7 @@
                     </option>
                 @endforeach
             </select>
-            <select name="status" class="rounded-full border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-navy-900 focus:border-gold-500 focus:ring-gold-500">
+            <select name="status" aria-label="Status" class="rounded-full border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-navy-900 focus:border-gold-500 focus:ring-gold-500">
                 <option value="">Semua Status</option>
                 <option value="aktif" {{ request('status') == 'aktif' ? 'selected' : '' }}>Aktif</option>
                 <option value="lulus" {{ request('status') == 'lulus' ? 'selected' : '' }}>Lulus</option>
@@ -75,30 +72,31 @@
     </form>
 
     {{-- Table Island --}}
-    <div class="overflow-hidden rounded-[2rem] bg-white p-2 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-black/5">
-        <div class="overflow-x-auto rounded-[calc(2rem-0.5rem)]">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th class="w-10 text-center">
-                            <input type="checkbox" id="check-all" class="h-4 w-4 rounded border-slate-300 text-gold-600 focus:ring-gold-500 cursor-pointer" title="Pilih Semua di Halaman Ini" />
+    <div class="admin-panel overflow-hidden p-2">
+        <div class="admin-table-scroll overflow-x-auto rounded-[calc(2rem-0.5rem)]" tabindex="0" role="region" aria-label="Tabel data">
+            <table class="data-table admin-record-table admin-record-table-selectable" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader" class="w-10 text-center admin-select-all">
+                            <input type="checkbox" id="check-all" class="h-4 w-4 rounded border-slate-300 text-gold-600 focus:ring-gold-500 cursor-pointer" aria-label="Pilih semua siswa di halaman ini" />
+                            <label for="check-all" class="admin-select-label">Pilih semua siswa</label>
                         </th>
-                        <th>Foto</th>
-                        <th>Nama</th>
-                        <th>NIS / NISN</th>
-                        <th>Kelas & Periode</th>
-                        <th>L/P</th>
-                        <th>Status</th>
-                        <th class="text-right">Aksi</th>
+                        <th scope="col" role="columnheader">Foto</th>
+                        <th scope="col" role="columnheader">Nama</th>
+                        <th scope="col" role="columnheader">NIS / NISN</th>
+                        <th scope="col" role="columnheader">Kelas & Periode</th>
+                        <th scope="col" role="columnheader">L/P</th>
+                        <th scope="col" role="columnheader">Status</th>
+                        <th scope="col" role="columnheader" class="text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     @forelse($siswas as $s)
-                        <tr class="transition-colors hover:bg-slate-50/70" id="row-siswa-{{ $s->id }}">
-                            <td class="text-center">
-                                <input type="checkbox" value="{{ $s->id }}" class="siswa-checkbox h-4 w-4 rounded border-slate-300 text-gold-600 focus:ring-gold-500 cursor-pointer" />
+                        <tr role="row" class="transition-colors hover:bg-slate-50/70" id="row-siswa-{{ $s->id }}">
+                            <td role="cell" data-record-select class="text-center">
+                                <input type="checkbox" value="{{ $s->id }}" aria-label="Pilih {{ $s->nama_lengkap }}" class="siswa-checkbox h-4 w-4 rounded border-slate-300 text-gold-600 focus:ring-gold-500 cursor-pointer" />
                             </td>
-                            <td>
+                            <td role="cell" data-record-avatar>
                                 @if($s->foto_url)
                                     <img src="{{ $s->foto_url }}" alt="Foto Siswa" class="h-9 w-9 rounded-full object-cover" />
                                 @else
@@ -107,15 +105,15 @@
                                     </div>
                                 @endif
                             </td>
-                            <td>
+                            <td role="cell" data-label="Nama">
                                 <a href="{{ route('admin.siswa.show', $s) }}" class="font-semibold text-navy-900 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:text-gold-700">
                                     {{ $s->nama_lengkap }}
                                 </a>
                             </td>
-                            <td class="font-mono text-xs tabular-nums text-slate-500">
+                            <td role="cell" data-label="NIS / NISN" class="font-mono text-xs tabular-nums text-slate-500">
                                 {{ $s->nis }} / {{ $s->nisn ?? '-' }}
                             </td>
-                            <td>
+                            <td role="cell" data-label="Kelas & Periode">
                                 @if($s->kelas)
                                     <div>
                                         <span class="font-mono font-semibold text-navy-900">{{ $s->kelas->nama_kelas }}</span>
@@ -129,12 +127,12 @@
                                     </span>
                                 @endif
                             </td>
-                            <td>
+                            <td role="cell" data-label="L/P">
                                 <span class="badge {{ $s->jenis_kelamin == 'L' ? 'badge-gender-l' : 'badge-gender-p' }}">
                                     {{ $s->jenis_kelamin == 'L' ? 'Laki-Laki' : 'Perempuan' }}
                                 </span>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Status">
                                 @if($s->status == 'aktif')
                                     <span class="badge badge-status-aktif">Aktif</span>
                                 @elseif($s->status == 'lulus')
@@ -145,7 +143,7 @@
                                     <span class="badge badge-status-tidak-aktif">{{ ucfirst($s->status) }}</span>
                                 @endif
                             </td>
-                            <td>
+                            <td role="cell" data-record-actions>
                                 <div class="flex items-center justify-end gap-2 whitespace-nowrap">
                                     {{-- Tombol Mutasi / Pindah Kelas Cepat Individual --}}
                                     <button onclick="openPindahModal({{ $s->id }}, '{{ addslashes($s->nama_lengkap) }}', '{{ $s->kelas ? addslashes($s->kelas->nama_kelas . ' (TA ' . ($s->kelas->tahunAjaran->nama_lengkap ?? '') . ')') : 'Belum Ada Kelas' }}', '{{ $s->kelas_id ?? '' }}')" 
@@ -182,8 +180,8 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="8" class="px-6 py-14 text-center">
+                        <tr role="row">
+                            <td role="cell" colspan="8" class="px-6 py-14 text-center">
                                 <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 ring-1 ring-inset ring-amber-200">
                                     <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />

@@ -6,9 +6,9 @@
 
 @section('admin-content')
 <div class="max-w-lg space-y-6 animate-fade-in-up">
-    <div class="page-header">
-        <div>
-            <h1 class="page-title font-display">Tambah Permission</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Tambah Permission</h1>
             <p class="page-subtitle">Buat hak akses baru yang dapat ditugaskan ke satu atau lebih role.</p>
         </div>
         <a href="{{ route('admin.permissions.index') }}" class="btn-secondary">

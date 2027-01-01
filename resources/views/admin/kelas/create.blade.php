@@ -9,9 +9,9 @@
 <div class="max-w-2xl mx-auto space-y-6 animate-fade-in-up">
     
     {{-- Page Header --}}
-    <div class="page-header">
-        <div>
-            <h1 class="page-title font-display">Tambah Kelas Baru</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Tambah Kelas Baru</h1>
             <p class="page-subtitle">Daftarkan rombongan belajar baru pada tahun ajaran aktif.</p>
         </div>
         <div>

@@ -1,0 +1,446 @@
+.admin-workspace {
+    --admin-muted: #51645b;
+    --admin-border: #d9e2d6;
+    --admin-control-border: #c1cec0;
+    --admin-tint: #f1f5ee;
+    --color-navy-900: #172c26;
+    --color-navy-800: #173e32;
+    --color-navy-700: #275545;
+    --color-navy-500: #536e60;
+    --color-navy-200: #d3e0d4;
+    --color-navy-100: #e7eee5;
+    --color-navy-50: #f1f5ee;
+    accent-color: var(--siakad-green);
+}
+
+.admin-workspace #portal-content {
+    max-width: 96rem;
+    color: var(--siakad-ink);
+}
+
+.admin-workspace .topbar {
+    gap: .75rem;
+}
+
+.admin-workspace .topbar > :first-child,
+.admin-workspace .topbar nav[aria-label="Breadcrumb"] {
+    min-width: 0;
+}
+
+.admin-workspace .topbar nav[aria-label="Breadcrumb"] span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-workspace .topbar > :last-child,
+.admin-workspace .topbar nav svg,
+.admin-workspace #sidebar-toggle {
+    flex-shrink: 0;
+}
+
+.admin-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding: clamp(1rem, 2.4vw, 1.65rem);
+    border: 1px solid var(--admin-border);
+    border-inline-start: 4px solid #4b755e;
+    border-radius: .85rem;
+    background: linear-gradient(115deg, #fff 25%, #eaf1e7);
+}
+
+.admin-heading:has(> .admin-heading-title) {
+    display: block;
+}
+
+.admin-heading-copy {
+    flex: 1 1 18rem;
+    min-width: 0;
+}
+
+.admin-heading-title {
+    margin: 0;
+    color: var(--siakad-green);
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.25rem + 1.35vw, 2.35rem);
+    font-weight: 700;
+    letter-spacing: -.04em;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+}
+
+.admin-heading .page-subtitle {
+    max-width: 55ch;
+    margin: .4rem 0 0;
+    color: var(--admin-muted);
+    line-height: 1.5;
+}
+
+.admin-heading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.admin-workspace .admin-heading :is(a, button),
+.admin-workspace .admin-filter :is(button, a),
+.admin-workspace :is(.btn-primary, .btn-secondary, .btn-gold) {
+    min-height: 2.625rem;
+    border-radius: .55rem;
+    justify-content: center;
+    line-height: 1.3;
+}
+
+.admin-workspace :is(.btn-primary, .admin-heading .bg-navy-800, .admin-filter .bg-navy-800) {
+    background-color: var(--siakad-green);
+    border-color: var(--siakad-green);
+    color: #fff;
+}
+
+.admin-workspace :is(.btn-primary, .admin-heading .bg-navy-800, .admin-filter .bg-navy-800):hover {
+    background-color: #225441;
+}
+
+.admin-workspace .btn-secondary {
+    border-color: var(--admin-control-border);
+    color: var(--siakad-green);
+}
+
+.admin-workspace .btn-secondary:hover {
+    background: var(--admin-tint);
+    border-color: #91a997;
+}
+
+.admin-workspace :is(.admin-panel, .admin-filter.bg-white, .card) {
+    border: 1px solid var(--admin-border);
+    border-radius: .85rem;
+    box-shadow: 0 1px 2px rgb(23 62 50 / 5%);
+}
+
+.admin-workspace .admin-panel {
+    min-width: 0;
+    background-color: #fff;
+}
+
+.admin-workspace .admin-panel > .admin-table-scroll {
+    border-radius: .55rem;
+}
+
+.admin-workspace .card-header {
+    gap: .75rem;
+    flex-wrap: wrap;
+    background: #fafcf9;
+    border-color: var(--admin-border);
+}
+
+.admin-workspace .form-label,
+.admin-workspace .admin-filter label {
+    color: var(--siakad-ink);
+    font-weight: 650;
+}
+
+.admin-workspace :is(.form-input, .form-select, .form-textarea, .admin-filter input:not([type="hidden"], [type="checkbox"], [type="radio"]), .admin-filter select) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.625rem;
+    border: 1px solid var(--admin-control-border);
+    border-radius: .55rem;
+    color: var(--siakad-ink);
+    background-color: #fff;
+}
+
+.admin-workspace :is(.form-input, .form-select, .form-textarea, .admin-filter input, .admin-filter select):focus {
+    border-color: #4b755e;
+    box-shadow: 0 0 0 3px rgb(75 117 94 / 17%);
+}
+
+.admin-workspace :is(.form-input, .form-select, .form-textarea).error {
+    border-color: #dc2626;
+}
+
+.admin-workspace :is(a, button, .admin-table-scroll):focus-visible {
+    outline: 2px solid #49765b;
+    outline-offset: 2px;
+}
+
+.admin-workspace .sidebar a:focus-visible {
+    outline-color: var(--siakad-lime);
+}
+
+.admin-workspace .admin-table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-color: #9eafa0 #edf2ea;
+}
+
+.admin-workspace .admin-table-scroll:focus-visible {
+    outline-offset: -2px;
+}
+
+.admin-workspace .data-table thead th,
+.admin-workspace .admin-table-scroll thead th {
+    background: var(--admin-tint);
+    border-color: var(--admin-border);
+    color: #3c5547;
+    text-transform: none;
+    letter-spacing: .015em;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.admin-workspace .data-table tbody td {
+    border-color: #e8eee5;
+}
+
+.admin-workspace :is(.data-table, .admin-table-scroll table) tbody tr:hover {
+    background-color: #f6f9f5;
+}
+
+.admin-workspace .pagination-wrapper:empty {
+    display: none;
+}
+
+.admin-period-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .7rem 1rem;
+    padding: .9rem 1rem;
+    border: 1px solid #d1e0ce;
+    border-radius: .85rem;
+    background: #eaf2e7;
+}
+
+.admin-period-summary > svg {
+    display: block;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: .55rem;
+    border: 1px solid #ccdccc;
+    border-radius: .6rem;
+    background: #fff;
+    color: var(--siakad-green);
+}
+
+.admin-period-summary h2 {
+    font: 700 .79rem/1.35 var(--font-sans);
+    color: var(--admin-muted);
+}
+
+.admin-period-summary strong {
+    color: var(--siakad-green);
+    font: 700 1.25rem/1.2 var(--font-display);
+}
+
+.admin-period-summary p {
+    font-size: .84rem;
+}
+
+.admin-period-summary .admin-period-dates {
+    margin-inline-start: auto;
+    color: var(--admin-muted);
+}
+
+.admin-period-list > .card-header h2 {
+    font: 700 1.15rem/1.2 var(--font-display);
+}
+
+.admin-period-list > .card-header p {
+    margin-top: .25rem;
+    color: var(--admin-muted);
+    font-size: .82rem;
+}
+
+.admin-period-filter {
+    display: grid;
+    grid-template-columns: minmax(9rem, 1fr) repeat(2, minmax(8rem, .5fr)) auto;
+    align-items: end;
+    gap: .75rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-period-table th[scope="row"] {
+    text-align: start;
+    padding: .85rem 1rem;
+    font-size: .875rem;
+    border-bottom: 1px solid #e8eee5;
+}
+
+.admin-period-table tr:last-child th[scope="row"] {
+    border-bottom: 0;
+}
+
+.admin-period-table .admin-period-actions {
+    text-align: end;
+}
+
+.admin-period-table .badge {
+    white-space: nowrap;
+}
+
+.admin-calendar-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: .45rem;
+}
+
+.admin-calendar-nav > a {
+    flex: none;
+}
+
+.admin-calendar-month {
+    min-width: 8.5rem;
+    border: 1px solid var(--admin-border);
+    border-radius: .55rem;
+    background: var(--admin-tint);
+}
+
+.admin-calendar-grid > .grid {
+    min-width: 36rem;
+}
+
+.admin-select-label {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    .admin-period-filter {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 639px) {
+    .admin-workspace .topbar {
+        padding-inline: .75rem;
+    }
+
+    .admin-workspace .topbar nav:has([aria-current="page"]) > :not([aria-current="page"]) {
+        display: none;
+    }
+
+    .admin-workspace .topbar nav span:nth-child(3) {
+        font-size: .8rem;
+    }
+
+    .admin-workspace :is(.form-input, .form-select, .form-textarea, .admin-filter input, .admin-filter select) {
+        font-size: 1rem;
+    }
+
+    .admin-workspace .card-body {
+        padding: 1rem;
+    }
+
+    .admin-period-filter {
+        padding: 1rem;
+    }
+
+    .admin-period-filter > :first-child,
+    .admin-period-filter > :last-child {
+        grid-column: 1 / -1;
+    }
+
+    .admin-period-summary .admin-period-dates {
+        flex-basis: 100%;
+        margin-inline-start: 0;
+    }
+
+    :is(.admin-period-table, .admin-record-table),
+    :is(.admin-period-table, .admin-record-table) tbody {
+        display: block;
+    }
+
+    :is(.admin-period-table, .admin-record-table:not(.admin-record-table-selectable)) thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    :is(.admin-period-table, .admin-record-table) tbody tr {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .6rem .75rem;
+        padding: .9rem 1rem;
+        border-bottom: 1px solid var(--admin-border);
+    }
+
+    .admin-workspace :is(.admin-period-table, .admin-record-table) tbody :is(td, th[scope="row"]) {
+        display: block;
+        border: 0;
+        padding: 0;
+        overflow-wrap: anywhere;
+    }
+
+    :is(.admin-period-table, .admin-record-table) [data-label]::before {
+        display: block;
+        margin-bottom: .2rem;
+        content: attr(data-label);
+        color: var(--admin-muted);
+        font-size: .735rem;
+        font-weight: 650;
+    }
+
+    :is(.admin-period-table, .admin-record-table) td[colspan],
+    .admin-period-table .admin-period-actions,
+    .admin-record-table :is([data-record-actions], [data-label="Nama"], [data-label="Judul"], [data-label="Orang Tua / Wali"]) {
+        grid-column: 1 / -1;
+    }
+
+    .admin-period-table .admin-period-actions,
+    .admin-record-table [data-record-actions] {
+        text-align: start;
+    }
+
+    .admin-workspace .admin-record-table tbody td[data-record-avatar] {
+        display: none;
+    }
+
+    .admin-workspace .admin-record-table-selectable [data-record-select] {
+        position: absolute;
+        inset: .8rem 1rem auto auto;
+    }
+
+    .admin-workspace .admin-record-table-selectable [data-label="Nama"] {
+        padding-inline-end: 2rem;
+    }
+
+    .admin-record-table-selectable thead,
+    .admin-record-table-selectable thead tr {
+        display: block;
+    }
+
+    .admin-record-table-selectable thead th:not(.admin-select-all) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .admin-record-table-selectable .admin-select-all {
+        display: flex;
+        align-items: center;
+        gap: .65rem;
+        width: 100%;
+    }
+
+    .admin-record-table-selectable .admin-select-label {
+        display: inline;
+        cursor: pointer;
+    }
+
+    .admin-period-table .admin-period-actions :is(a, button) {
+        width: 2.625rem;
+        height: 2.625rem;
+    }
+}

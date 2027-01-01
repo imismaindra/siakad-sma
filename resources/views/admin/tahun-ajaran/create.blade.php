@@ -9,9 +9,9 @@
 <div class="max-w-2xl mx-auto space-y-6 animate-fade-in-up">
     
     {{-- Page Header --}}
-    <div class="page-header">
-        <div>
-            <h1 class="page-title font-display">Tambah Tahun Ajaran</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Tambah Tahun Ajaran</h1>
             <p class="page-subtitle">Buat periode tahun ajaran dan semester baru.</p>
         </div>
         <div>

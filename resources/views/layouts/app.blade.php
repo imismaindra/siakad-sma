@@ -14,7 +14,7 @@
     <script defer src="{{ asset('js/alpine.min.js') }}"></script>
     @stack('styles')
 </head>
-<body class="portal-shell text-[#0B1220] font-sans antialiased min-h-screen flex flex-col">
+<body class="portal-shell text-[#0B1220] font-sans antialiased min-h-screen flex flex-col @yield('workspace-class')">
     <script>
         try {
             if (localStorage.getItem('siakad_sidebar_collapsed') === '1') {
@@ -90,7 +90,7 @@
                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
                     </svg>
-                    <span class="text-slate-900 font-semibold">@yield('breadcrumb-current')</span>
+                    <span class="text-slate-900 font-semibold" aria-current="page">@yield('breadcrumb-current')</span>
                     @endif
                 </nav>
             </div>

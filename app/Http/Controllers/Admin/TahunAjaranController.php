@@ -19,7 +19,9 @@ class TahunAjaranController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.tahun-ajaran.index', compact('tahunAjarans'));
+        $tahunAktif = TahunAjaran::aktif()->first();
+
+        return view('admin.tahun-ajaran.index', compact('tahunAjarans', 'tahunAktif'));
     }
 
     public function create()

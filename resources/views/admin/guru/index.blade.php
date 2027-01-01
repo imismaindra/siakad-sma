@@ -9,33 +9,30 @@
 <div class="space-y-6 animate-fade-in-up">
 
     {{-- Page Header --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full bg-white px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-navy-800 ring-1 ring-black/5">Data Guru</p>
-            <h1 class="page-title font-display !text-3xl mt-3">Data Guru.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Data Guru</h1>
             <p class="page-subtitle">Kelola informasi tenaga pendidik, mata pelajaran diampu, dan kredensial akun mereka.</p>
         </div>
-        <a href="{{ route('admin.guru.create') }}" class="group inline-flex items-center gap-3 rounded-full bg-navy-800 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-900">
+        <a href="{{ route('admin.guru.create') }}" class="btn-primary">
             Tambah Guru
-            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gold-500 text-navy-900 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:bg-gold-400">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
-                </svg>
-            </span>
+            <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
         </a>
     </div>
 
     {{-- Toolbar --}}
-    <form action="{{ route('admin.guru.index') }}" method="GET" class="rounded-[2rem] bg-white p-2 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-black/5">
+    <form action="{{ route('admin.guru.index') }}" method="GET" class="admin-filter bg-white p-2">
         <div class="flex flex-col gap-3 p-2 lg:flex-row lg:items-center">
             <div class="relative flex-1">
                 <svg class="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
                 </svg>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, NIP, atau email..."
+                <input type="text" name="search" aria-label="Pencarian" value="{{ request('search') }}" placeholder="Cari nama, NIP, atau email..."
                     class="w-full rounded-full border-slate-200 bg-slate-50 py-2.5 pl-12 pr-5 text-sm font-medium text-navy-900 placeholder:font-normal placeholder:text-slate-500 focus:border-gold-500 focus:ring-gold-500" />
             </div>
-            <select name="status" class="rounded-full border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-navy-900 focus:border-gold-500 focus:ring-gold-500">
+            <select name="status" aria-label="Status" class="rounded-full border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-navy-900 focus:border-gold-500 focus:ring-gold-500">
                 <option value="">Semua Status</option>
                 <option value="aktif" {{ request('status') == 'aktif' ? 'selected' : '' }}>Aktif</option>
                 <option value="tidak_aktif" {{ request('status') == 'tidak_aktif' ? 'selected' : '' }}>Tidak Aktif</option>
@@ -54,25 +51,25 @@
     </form>
 
     {{-- Table Island --}}
-    <div class="overflow-hidden rounded-[2rem] bg-white p-2 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-black/5">
-        <div class="overflow-x-auto rounded-[calc(2rem-0.5rem)]">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Foto</th>
-                        <th>Nama</th>
-                        <th>NIP</th>
-                        <th>Email</th>
-                        <th>L/P</th>
-                        <th>Jadwal</th>
-                        <th>Status</th>
-                        <th class="text-right">Aksi</th>
+    <div class="admin-panel overflow-hidden p-2">
+        <div class="admin-table-scroll overflow-x-auto rounded-[calc(2rem-0.5rem)]" tabindex="0" role="region" aria-label="Tabel data">
+            <table class="data-table admin-record-table" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">Foto</th>
+                        <th scope="col" role="columnheader">Nama</th>
+                        <th scope="col" role="columnheader">NIP</th>
+                        <th scope="col" role="columnheader">Email</th>
+                        <th scope="col" role="columnheader">L/P</th>
+                        <th scope="col" role="columnheader">Jadwal</th>
+                        <th scope="col" role="columnheader">Status</th>
+                        <th scope="col" role="columnheader" class="text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     @forelse($gurus as $g)
-                        <tr>
-                            <td>
+                        <tr role="row">
+                            <td role="cell" data-record-avatar>
                                 @if($g->foto_url)
                                     <img src="{{ $g->foto_url }}" alt="Foto Guru" class="h-9 w-9 rounded-full object-cover" />
                                 @else
@@ -81,31 +78,31 @@
                                     </div>
                                 @endif
                             </td>
-                            <td>
+                            <td role="cell" data-label="Nama">
                                 <a href="{{ route('admin.guru.show', $g) }}" class="font-semibold text-navy-900 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:text-gold-700">
                                     {{ $g->nama_lengkap }}
                                 </a>
                             </td>
-                            <td class="font-mono text-xs tabular-nums text-slate-500">{{ $g->nip ?? '-' }}</td>
-                            <td class="text-sm text-slate-500">{{ $g->email }}</td>
-                            <td>
+                            <td role="cell" data-label="NIP" class="font-mono text-xs tabular-nums text-slate-500">{{ $g->nip ?? '-' }}</td>
+                            <td role="cell" data-label="Email" class="text-sm text-slate-500">{{ $g->email }}</td>
+                            <td role="cell" data-label="L/P">
                                 <span class="badge {{ $g->jenis_kelamin == 'L' ? 'badge-gender-l' : 'badge-gender-p' }}">
                                     {{ $g->jenis_kelamin == 'L' ? 'Laki-Laki' : 'Perempuan' }}
                                 </span>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Jadwal">
                                 <span class="badge badge-navy">
                                     {{ $g->jadwal_pelajarans_count }} Jam
                                 </span>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Status">
                                 @if($g->status == 'aktif')
                                     <span class="badge badge-status-aktif">Aktif</span>
                                 @else
                                     <span class="badge badge-status-tidak-aktif">Tidak Aktif</span>
                                 @endif
                             </td>
-                            <td>
+                            <td role="cell" data-record-actions>
                                 <div class="flex items-center justify-end gap-2 whitespace-nowrap">
                                     <a href="{{ route('admin.guru.show', $g) }}" title="Detail"
                                         class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-navy-800 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-800 hover:text-white">
@@ -134,8 +131,8 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="8" class="px-6 py-14 text-center">
+                        <tr role="row">
+                            <td role="cell" colspan="8" class="px-6 py-14 text-center">
                                 <p class="text-sm font-semibold text-navy-900">Belum ada data.</p>
                                 <p class="mt-1 text-xs text-slate-500">Belum ada data guru terdaftar.</p>
                             </td>

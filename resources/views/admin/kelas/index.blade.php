@@ -7,38 +7,36 @@
 
 @section('admin-content')
 <div class="space-y-6 animate-fade-in-up">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-white text-navy-800 ring-1 ring-black/5">Data Master</p>
-            <h1 class="page-title font-display !text-3xl mt-3">Daftar Kelas.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Daftar Kelas</h1>
             <p class="page-subtitle">Kelola pembagian kelas, kapasitas tampung, serta wali kelas pendamping.</p>
         </div>
-        <div>
-            <a href="{{ route('admin.kelas.create') }}" class="group inline-flex items-center gap-3 rounded-full bg-navy-800 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-900">
+        <div class="admin-heading-actions">
+            <a href="{{ route('admin.jurusan.index') }}" class="btn-secondary">Kelola Jurusan</a>
+            <a href="{{ route('admin.kelas.create') }}" class="btn-primary">
                 <span>Tambah Kelas</span>
-                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gold-500 text-navy-900">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                     </svg>
-                </span>
             </a>
         </div>
     </div>
 
-    <form method="GET" action="{{ route('admin.kelas.index') }}" class="rounded-[2rem] bg-white p-2 ring-1 ring-black/5 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)]">
+    <form method="GET" action="{{ route('admin.kelas.index') }}" class="admin-filter bg-white p-2">
         <div class="flex flex-col lg:flex-row gap-3 p-2">
             <div class="relative flex-1">
                 <svg class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10 18a8 8 0 110-16 8 8 0 010 16z" />
                 </svg>
-                <input type="text" name="search" value="{{ $search ?? request('search') }}" placeholder="Cari nama kelas atau wali..." class="w-full rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 pl-11 text-sm text-navy-900 outline-none focus:border-navy-800 focus:ring-4 focus:ring-navy-800/10" />
+                <input type="text" name="search" aria-label="Pencarian" value="{{ $search ?? request('search') }}" placeholder="Cari nama kelas atau wali..." class="w-full rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 pl-11 text-sm text-navy-900 outline-none focus:border-navy-800 focus:ring-4 focus:ring-navy-800/10" />
             </div>
-            <select name="tahun_ajaran_id" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none">
+            <select name="tahun_ajaran_id" aria-label="Tahun ajaran" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none">
                 @foreach($tahunAjarans as $ta)
                     <option value="{{ $ta->id }}" {{ $ta->id == $tahunAjaranId ? 'selected' : '' }}>Tahun: {{ $ta->nama_lengkap }} {{ $ta->is_aktif ? '(Aktif)' : '' }}</option>
                 @endforeach
             </select>
-            <select name="jurusan_id" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none">
+            <select name="jurusan_id" aria-label="Jurusan" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none">
                 <option value="">Semua Jurusan</option>
                 @foreach($jurusans as $jur)
                     <option value="{{ $jur->id }}" {{ ($jurusanId ?? request('jurusan_id')) == $jur->id ? 'selected' : '' }}>{{ $jur->nama }}</option>
@@ -49,25 +47,25 @@
         </div>
     </form>
 
-    <div class="rounded-[2rem] bg-white p-2 ring-1 ring-black/5 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)]">
-        <div class="rounded-[calc(2rem-0.5rem)] overflow-x-auto">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Nama Kelas</th>
-                        <th>Jurusan</th>
-                        <th>Wali</th>
-                        <th>Kapasitas</th>
-                        <th>Jml Siswa</th>
-                        <th class="text-right">Aksi</th>
+    <div class="admin-panel p-2">
+        <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Tabel data">
+            <table class="data-table admin-record-table" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">Nama Kelas</th>
+                        <th scope="col" role="columnheader">Jurusan</th>
+                        <th scope="col" role="columnheader">Wali</th>
+                        <th scope="col" role="columnheader">Kapasitas</th>
+                        <th scope="col" role="columnheader">Jml Siswa</th>
+                        <th scope="col" role="columnheader" class="text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     @forelse($kelas as $k)
-                        <tr>
-                            <td class="font-semibold text-navy-900 tabular-nums">{{ $k->nama_kelas }}</td>
-                            <td class="text-slate-500">{{ $k->jurusan?->nama ?? 'Umum' }}</td>
-                            <td>
+                        <tr role="row">
+                            <td role="cell" data-label="Nama Kelas" class="font-semibold text-navy-900 tabular-nums">{{ $k->nama_kelas }}</td>
+                            <td role="cell" data-label="Jurusan" class="text-slate-500">{{ $k->jurusan?->nama ?? 'Umum' }}</td>
+                            <td role="cell" data-label="Wali Kelas">
                                 @if($k->waliKelas)
                                     <span class="inline-flex items-center gap-2 font-medium text-navy-900">
                                         <span class="flex h-7 w-7 items-center justify-center rounded-full bg-navy-800 text-[10px] font-bold text-white">{{ strtoupper(substr($k->waliKelas->name, 0, 2)) }}</span>
@@ -77,11 +75,11 @@
                                     <span class="text-slate-500 italic">Belum Ditentukan</span>
                                 @endif
                             </td>
-                            <td class="text-slate-500 tabular-nums">{{ $k->kapasitas }} Siswa</td>
-                            <td>
+                            <td role="cell" data-label="Kapasitas" class="text-slate-500 tabular-nums">{{ $k->kapasitas }} Siswa</td>
+                            <td role="cell" data-label="Jumlah Siswa">
                                 <span class="badge tabular-nums {{ $k->jumlah_siswa >= $k->kapasitas ? 'badge-danger' : 'badge-info' }}">{{ $k->jumlah_siswa }} / {{ $k->kapasitas }}</span>
                             </td>
-                            <td class="text-right whitespace-nowrap">
+                            <td role="cell" data-record-actions class="text-right whitespace-nowrap">
                                 <span class="inline-flex items-center gap-2">
                                     <a href="{{ route('admin.kelas.show', $k) }}" title="Detail" class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-navy-800 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-slate-200">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
@@ -107,7 +105,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="text-center py-12"><p class="font-bold text-navy-900">Belum ada data yang cocok.</p><p class="text-sm text-slate-500 mt-1">Ubah kata kunci atau atur ulang filter.</p></td></tr>
+                        <tr role="row"><td role="cell" colspan="6" class="text-center py-12"><p class="font-bold text-navy-900">Belum ada data yang cocok.</p><p class="text-sm text-slate-500 mt-1">Ubah kata kunci atau atur ulang filter.</p></td></tr>
                     @endforelse
                 </tbody>
             </table>

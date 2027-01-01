@@ -1,6 +1,8 @@
 @extends('layouts.admin')
 
 @section('title', 'Audit Log Aktivitas')
+@section('breadcrumb-parent', 'Sistem & Keamanan')
+@section('breadcrumb-current', 'Audit Log')
 
 @section('admin-content')
 <div class="space-y-6" x-data="{
@@ -23,17 +25,10 @@
     }
 }">
     {{-- Header --}}
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-        <div>
-            <div class="flex items-center gap-2">
-                <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 font-semibold">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                    </svg>
-                </span>
-                <h1 class="text-xl font-bold text-slate-800">Audit Log & Jejak Aktivitas</h1>
-            </div>
-            <p class="text-sm text-slate-500 mt-1">
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Audit Log & Jejak Aktivitas</h1>
+            <p class="page-subtitle">
                 Pencatatan riwayat perubahan data sensitif secara <em>hanya-tambah (append-only)</em> untuk akuntabilitas sistem.
             </p>
         </div>
@@ -100,7 +95,7 @@
 
     {{-- Filter Card --}}
     <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-        <form method="GET" action="{{ route('admin.audit-log.index') }}" class="space-y-4">
+        <form method="GET" action="{{ route('admin.audit-log.index') }}" class="admin-filter space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {{-- Filter Pelaku --}}
                 <div>
@@ -156,7 +151,7 @@
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
                 <div class="relative flex-1 max-w-md">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari keterangan atau kata kunci..." class="w-full text-xs rounded-xl border-slate-200 pl-8 focus:border-indigo-500 focus:ring-indigo-500">
+                    <input type="text" name="search" aria-label="Pencarian" value="{{ request('search') }}" placeholder="Cari keterangan atau kata kunci..." class="w-full text-xs rounded-xl border-slate-200 pl-8 focus:border-indigo-500 focus:ring-indigo-500">
                     <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
@@ -179,7 +174,7 @@
 
     {{-- Tabel Audit Log --}}
     <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
+        <div class="admin-table-scroll overflow-x-auto" tabindex="0" role="region" aria-label="Tabel data">
             <table class="w-full text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 text-slate-700 font-semibold uppercase text-[10px] tracking-wider border-b border-slate-100">
                     <tr>

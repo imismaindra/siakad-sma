@@ -19,9 +19,9 @@
 }">
 
     {{-- Header --}}
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="page-title font-display !text-2xl">Perbarui Pengumuman.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Perbarui Pengumuman</h1>
             <p class="page-subtitle">Ubah materi, berkas lampiran, sasaran audiens, atau status publikasi pengumuman ini.</p>
         </div>
         <a href="{{ route('admin.pengumuman.index') }}" class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 transition-colors">
@@ -31,7 +31,7 @@
     </div>
 
     {{-- Form Island --}}
-    <div class="rounded-[2rem] bg-white p-6 sm:p-8 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-black/5">
+    <div class="admin-panel bg-white p-6 sm:p-8">
         <form action="{{ route('admin.pengumuman.update', $pengumuman) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             @csrf
             @method('PUT')

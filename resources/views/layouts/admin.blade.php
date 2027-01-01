@@ -1,6 +1,8 @@
 {{-- Admin Layout --}}
 @extends('layouts.app')
 
+@section('workspace-class', 'admin-workspace')
+
 @section('sidebar-nav')
     <p class="sidebar-section-label">Utama</p>
     <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">

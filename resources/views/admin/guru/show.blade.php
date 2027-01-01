@@ -9,10 +9,9 @@
 <div class="space-y-6 animate-fade-in-up">
 
     {{-- Header --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-white text-navy-800 ring-1 ring-black/5">Profil guru</p>
-            <h1 class="page-title font-display !text-3xl mt-3">{{ $guru->nama_lengkap }}.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">{{ $guru->nama_lengkap }}</h1>
             <p class="page-subtitle">Biodata, kompetensi, dan jadwal mengajar dalam satu layar.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
@@ -112,7 +111,7 @@
                             <svg class="w-4 h-4 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5-5 5M6 12h12"/></svg>
                         </a>
                     </div>
-                    <div class="mt-3 overflow-x-auto">
+                    <div class="admin-table-scroll mt-3 overflow-x-auto" tabindex="0" role="region" aria-label="Tabel data">
                         <table class="data-table">
                             <thead>
                                 <tr>

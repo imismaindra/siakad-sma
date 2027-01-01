@@ -91,19 +91,16 @@
 }">
 
     {{-- Page Header --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full bg-white px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-navy-800 ring-1 ring-black/5">Agenda Akademik</p>
-            <h1 class="page-title font-display !text-3xl mt-3">Kalender Akademik.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Kalender Akademik</h1>
             <p class="page-subtitle">Jadwal semester, pekan asesmen, libur sekolah, serta agenda institusi terpadu.</p>
         </div>
-        <button type="button" @click="openCreate()" class="group inline-flex items-center gap-3 rounded-full bg-navy-800 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-900 cursor-pointer shadow-sm">
+        <button type="button" @click="openCreate()" class="btn-primary">
             Tambah Agenda Kalender
-            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gold-500 text-navy-900 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:bg-gold-400">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-                </svg>
-            </span>
+            <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
         </button>
     </div>
 
@@ -140,16 +137,16 @@
     </div>
 
     {{-- Calendar Control Bar --}}
-    <div class="rounded-[2rem] bg-white p-4 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-black/5 flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="admin-panel bg-white p-4 flex flex-col md:flex-row items-center justify-between gap-4">
         
         {{-- Month Navigator --}}
-        <div class="flex items-center gap-2">
+        <div class="admin-calendar-nav">
             <a href="{{ route('admin.kalender.index', ['bulan' => $prevDate->month, 'tahun' => $prevDate->year, 'kategori' => $kategori, 'mode' => $viewMode]) }}"
                 class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors" title="Bulan Sebelumnya">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
             </a>
 
-            <div class="px-4 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-center min-w-[210px]">
+            <div class="admin-calendar-month px-3 py-1.5 text-center">
                 <span class="text-sm font-bold font-display text-navy-900 capitalize">
                     {{ $currentDate->locale('id')->isoFormat('MMMM YYYY') }}
                 </span>
@@ -197,16 +194,16 @@
 
     {{-- ================= MODE GRID BULANAN ================= --}}
     @if($viewMode === 'grid' && $calendarData)
-    <div class="overflow-hidden rounded-[2rem] bg-white p-3 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-black/5">
+    <div class="admin-panel admin-calendar-grid admin-table-scroll p-3" tabindex="0" role="region" aria-label="Kalender bulanan">
         {{-- Week Day Headers --}}
         <div class="grid grid-cols-7 gap-1 mb-2 text-center text-xs font-bold font-display uppercase tracking-wider text-slate-500 py-2 border-b border-slate-100">
-            <div>Senin</div>
-            <div>Selasa</div>
-            <div>Rabu</div>
-            <div>Kamis</div>
-            <div>Jumat</div>
-            <div class="text-slate-700">Sabtu</div>
-            <div class="text-rose-500">Minggu</div>
+            <div>Sen</div>
+            <div>Sel</div>
+            <div>Rab</div>
+            <div>Kam</div>
+            <div>Jum</div>
+            <div class="text-slate-700">Sab</div>
+            <div class="text-rose-500">Min</div>
         </div>
 
         {{-- Month Days Grid --}}
@@ -249,8 +246,8 @@
 
     {{-- ================= MODE DAFTAR AGENDA ================= --}}
     @if($viewMode === 'list')
-    <div class="overflow-hidden rounded-[2rem] bg-white p-2 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-black/5">
-        <div class="overflow-x-auto rounded-[calc(2rem-0.5rem)]">
+    <div class="admin-panel p-2">
+        <div class="admin-table-scroll overflow-x-auto rounded-[calc(2rem-0.5rem)]" tabindex="0" role="region" aria-label="Tabel data">
             <table class="data-table">
                 <thead>
                     <tr>

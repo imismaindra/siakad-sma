@@ -9,10 +9,9 @@
 <div class="space-y-6 animate-fade-in-up">
 
     {{-- Top Header --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-white text-navy-800 ring-1 ring-black/5">Akademik</p>
-            <h1 class="page-title font-display !text-3xl mt-3">Jadwal mingguan.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Jadwal mingguan</h1>
             <p class="page-subtitle mt-1">Papan interaktif jadwal kelas per minggu. Kelola sesi, jam mengajar, dan ekspor jadwal resmi.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
@@ -24,43 +23,39 @@
 
             {{-- Export PDF Button --}}
             @if($kelasId)
-                <a href="{{ route('admin.jadwal.export-pdf', ['tahun_ajaran_id' => $tahunAjaranId, 'kelas_id' => $kelasId]) }}" class="group inline-flex items-center gap-3 rounded-full bg-white py-1.5 pl-5 pr-1.5 text-sm font-semibold text-navy-900 ring-1 ring-black/5 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:ring-black/10 shadow-xs" title="Ekspor Jadwal Kelas ke PDF">
+                <a href="{{ route('admin.jadwal.export-pdf', ['tahun_ajaran_id' => $tahunAjaranId, 'kelas_id' => $kelasId]) }}" class="btn-secondary" title="Ekspor Jadwal Kelas ke PDF">
                     Ekspor PDF
-                    <span class="flex w-8 h-8 items-center justify-center rounded-full bg-gold-100 text-gold-700 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:bg-gold-500 group-hover:text-navy-900">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-                    </span>
+                    <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                 </a>
             @endif
 
             {{-- Add Schedule Button --}}
-            <a href="{{ route('admin.jadwal.create', array_filter(['kelas_id' => $kelasId])) }}" class="group inline-flex items-center gap-3 rounded-full bg-navy-800 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-900 active:scale-[0.98] shadow-xs">
+            <a href="{{ route('admin.jadwal.create', array_filter(['kelas_id' => $kelasId])) }}" class="btn-primary">
                 Tambah jadwal
-                <span class="flex w-8 h-8 items-center justify-center rounded-full bg-gold-500 text-navy-900 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                    </svg>
-                </span>
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
             </a>
         </div>
     </div>
 
     {{-- Filter Toolbar --}}
-    <form method="GET" action="{{ route('admin.jadwal.index') }}" class="rounded-[2rem] bg-white p-2.5 ring-1 ring-black/5 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)]">
+    <form method="GET" action="{{ route('admin.jadwal.index') }}" class="admin-filter bg-white p-2.5">
         <input type="hidden" name="mode" value="grid">
         <div class="flex flex-col lg:flex-row gap-3 p-1.5">
             <div class="relative flex-1 min-w-[220px]">
                 <svg class="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
                 </svg>
-                <input type="text" name="search" value="{{ $search ?? request('search') }}" placeholder="Cari mapel, guru, atau ruangan..."
+                <input type="text" name="search" aria-label="Pencarian" value="{{ $search ?? request('search') }}" placeholder="Cari mapel, guru, atau ruangan..."
                     class="w-full rounded-full bg-slate-50 border border-slate-200 pl-12 pr-5 py-2.5 text-sm font-medium text-navy-900 outline-none placeholder:text-slate-500 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] focus:bg-white focus:border-navy-800 focus:ring-4 focus:ring-navy-800/10">
             </div>
-            <select name="tahun_ajaran_id" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none transition focus:bg-white focus:border-navy-800" onchange="this.form.submit()">
+            <select name="tahun_ajaran_id" aria-label="Tahun ajaran" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none transition focus:bg-white focus:border-navy-800" onchange="this.form.submit()">
                 @foreach($tahunAjarans as $ta)
                     <option value="{{ $ta->id }}" {{ $ta->id == $tahunAjaranId ? 'selected' : '' }}>{{ $ta->nama_lengkap }}{{ $ta->is_aktif ? ' (Aktif)' : '' }}</option>
                 @endforeach
             </select>
-            <select name="kelas_id" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none transition focus:bg-white focus:border-navy-800" onchange="this.form.submit()">
+            <select name="kelas_id" aria-label="Kelas" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none transition focus:bg-white focus:border-navy-800" onchange="this.form.submit()">
                 <option value="">Pilih kelas</option>
                 @foreach($kelasList as $k)
                     <option value="{{ $k->id }}" {{ $k->id == $kelasId ? 'selected' : '' }}>Kelas {{ $k->nama_kelas }}</option>
@@ -97,7 +92,7 @@
             $totalSesi = $jadwals->flatten()->count();
             $wali = $selectedKelas->waliKelas;
         @endphp
-        <div class="rounded-[2rem] bg-white p-3 sm:p-4 ring-1 ring-black/5 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] space-y-4">
+        <div class="admin-panel bg-white p-3 sm:p-4 space-y-4">
             
             {{-- Board Header Info Banner --}}
             <div class="rounded-[calc(2rem-0.5rem)] bg-slate-50 p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border border-slate-200/60">
@@ -236,7 +231,7 @@
         </div>
     @else
         {{-- Empty state if no class in year --}}
-        <div class="rounded-[2rem] bg-white p-12 text-center ring-1 ring-black/5 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)]">
+        <div class="admin-panel bg-white p-12 text-center">
             <span class="mx-auto w-14 h-14 rounded-full bg-navy-800 text-gold-200 flex items-center justify-center">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>

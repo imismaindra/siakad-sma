@@ -10,9 +10,9 @@
 <div class="max-w-4xl space-y-6 animate-fade-in-up">
 
     {{-- Page Header --}}
-    <div class="page-header">
-        <div>
-            <h1 class="page-title font-display">{{ $isEdit ? 'Edit Role: ' . $role->name : 'Tambah Role Baru' }}</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">{{ $isEdit ? 'Edit Role: ' . $role->name : 'Tambah Role Baru' }}</h1>
             <p class="page-subtitle">{{ $isEdit ? 'Ubah nama role dan atur ulang permission yang dimiliki.' : 'Buat role baru dan tentukan hak akses permission-nya.' }}</p>
         </div>
         <a href="{{ route('admin.roles.index') }}" class="btn-secondary">

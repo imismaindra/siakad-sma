@@ -9,10 +9,9 @@
 <div class="space-y-6 animate-fade-in-up">
 
     {{-- Header --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-white text-navy-800 ring-1 ring-black/5">Bobot nilai</p>
-            <h1 class="page-title font-display !text-3xl mt-3">{{ $mataPelajaran->nama }}.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">{{ $mataPelajaran->nama }}</h1>
             <p class="page-subtitle">Nilai akhir = Harian x persen + UTS x persen + UAS x persen. Total wajib 100%.</p>
         </div>
         <a href="{{ route('admin.mata-pelajaran.index') }}" class="inline-flex items-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-navy-900 ring-1 ring-black/5 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:ring-black/10 active:scale-[0.98]">

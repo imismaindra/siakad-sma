@@ -9,9 +9,9 @@
 <div class="max-w-4xl mx-auto space-y-6 animate-fade-in-up">
     
     {{-- Page Header --}}
-    <div class="page-header">
-        <div>
-            <h1 class="page-title font-display">Edit Guru: {{ $guru->nama_lengkap }}</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Edit Guru: {{ $guru->nama_lengkap }}</h1>
             <p class="page-subtitle">Perbarui wewenang mengajar, status kepegawaian, maupun kredensial login.</p>
         </div>
         <div>

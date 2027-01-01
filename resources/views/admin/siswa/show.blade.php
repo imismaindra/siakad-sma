@@ -9,15 +9,14 @@
 <div class="space-y-6 animate-fade-in-up">
 
     {{-- Header --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-white text-navy-800 ring-1 ring-black/5">Profil siswa</p>
-            <h1 class="page-title font-display !text-3xl mt-3">{{ $siswa->nama_lengkap }}.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">{{ $siswa->nama_lengkap }}</h1>
             <p class="page-subtitle">Biodata, keluarga, kehadiran, dan nilai dalam satu layar.</p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
             @if($siswa->kelas)
-                <a href="{{ route('admin.nilai.rapor.siswa', $siswa) }}" target="_blank" class="group inline-flex items-center gap-3 rounded-full bg-navy-800 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-700 active:scale-[0.98]">
+                <a href="{{ route('admin.nilai.rapor.siswa', $siswa) }}" target="_blank" class="btn-primary">
                     Unduh rapor
                     <span class="w-8 h-8 rounded-full bg-gold-500 text-navy-900 flex items-center justify-center transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:translate-y-0.5">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
@@ -114,7 +113,7 @@
 
                 {{-- Nilai --}}
                 <div id="tab-nilai" class="tab-content mt-3">
-                    <div class="overflow-x-auto">
+                    <div class="admin-table-scroll overflow-x-auto" tabindex="0" role="region" aria-label="Tabel data">
                         <table class="data-table">
                             <thead>
                                 <tr>
@@ -190,7 +189,7 @@
                         </div>
                     @endif
 
-                    <div class="overflow-x-auto">
+                    <div class="admin-table-scroll overflow-x-auto" tabindex="0" role="region" aria-label="Tabel data">
                         <table class="data-table">
                             <thead>
                                 <tr>

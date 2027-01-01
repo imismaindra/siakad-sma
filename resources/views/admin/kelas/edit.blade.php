@@ -9,9 +9,9 @@
 <div class="max-w-2xl mx-auto space-y-6 animate-fade-in-up">
     
     {{-- Page Header --}}
-    <div class="page-header">
-        <div>
-            <h1 class="page-title font-display">Edit Kelas — <span class="text-navy-500 font-mono">{{ $kelas->nama_kelas }}</span></h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Edit Kelas — <span class="text-navy-500 font-mono">{{ $kelas->nama_kelas }}</span></h1>
             <p class="page-subtitle">Perbarui wewenang wali kelas, kapasitas, maupun tingkat kelas.</p>
         </div>
         <div>

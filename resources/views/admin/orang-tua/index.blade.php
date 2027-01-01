@@ -9,19 +9,16 @@
 <div class="space-y-6 animate-fade-in-up">
 
     {{-- Page Header --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full bg-white px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-navy-800 ring-1 ring-black/5">Portal Monitoring (F4)</p>
-            <h1 class="page-title font-display !text-3xl mt-3">Data Orang Tua & Wali.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Data Orang Tua & Wali</h1>
             <p class="page-subtitle">Kelola akun wali murid, kredensial login, dan tautan anak/siswa yang dipantau.</p>
         </div>
-        <a href="{{ route('admin.orang-tua.create') }}" class="group inline-flex items-center gap-3 rounded-full bg-navy-800 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-900 shadow-sm">
+        <a href="{{ route('admin.orang-tua.create') }}" class="btn-primary">
             Tambah Orang Tua
-            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gold-500 text-navy-900 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:bg-gold-400">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                </svg>
-            </span>
+            <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
         </a>
     </div>
 
@@ -50,13 +47,13 @@
     </div>
 
     {{-- Toolbar & Search --}}
-    <form action="{{ route('admin.orang-tua.index') }}" method="GET" class="rounded-[2rem] bg-white p-2 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-black/5">
+    <form action="{{ route('admin.orang-tua.index') }}" method="GET" class="admin-filter bg-white p-2">
         <div class="flex flex-col gap-3 p-2 lg:flex-row lg:items-center">
             <div class="relative flex-1">
                 <svg class="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
                 </svg>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama orang tua, email, telepon, atau nama siswa..."
+                <input type="text" name="search" aria-label="Pencarian" value="{{ request('search') }}" placeholder="Cari nama orang tua, email, telepon, atau nama siswa..."
                     class="w-full rounded-full border-slate-200 bg-slate-50 py-2.5 pl-12 pr-5 text-sm font-medium text-navy-900 placeholder:font-normal placeholder:text-slate-500 focus:border-gold-500 focus:ring-gold-500" />
             </div>
             <div class="flex items-center gap-2">
@@ -73,22 +70,22 @@
     </form>
 
     {{-- Table Island --}}
-    <div class="overflow-hidden rounded-[2rem] bg-white p-2 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-black/5">
-        <div class="overflow-x-auto rounded-[calc(2rem-0.5rem)]">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Orang Tua / Wali</th>
-                        <th>Kontak & Akun</th>
-                        <th>Pekerjaan</th>
-                        <th>Siswa Tertaut (Anak)</th>
-                        <th class="text-right">Aksi</th>
+    <div class="admin-panel overflow-hidden p-2">
+        <div class="admin-table-scroll overflow-x-auto rounded-[calc(2rem-0.5rem)]" tabindex="0" role="region" aria-label="Tabel data">
+            <table class="data-table admin-record-table" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">Orang Tua / Wali</th>
+                        <th scope="col" role="columnheader">Kontak & Akun</th>
+                        <th scope="col" role="columnheader">Pekerjaan</th>
+                        <th scope="col" role="columnheader">Siswa Tertaut (Anak)</th>
+                        <th scope="col" role="columnheader" class="text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     @forelse($orangTuas as $ot)
-                        <tr>
-                            <td>
+                        <tr role="row">
+                            <td role="cell" data-label="Orang Tua / Wali">
                                 <div class="font-bold text-navy-900">{{ $ot->nama_lengkap }}</div>
                                 <div class="mt-1">
                                     @if($ot->jenis_kelamin === 'L')
@@ -98,14 +95,14 @@
                                     @endif
                                 </div>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Kontak & Akun">
                                 <div class="text-sm font-medium text-slate-700">{{ $ot->user?->email ?? '-' }}</div>
                                 <div class="text-xs text-slate-400 font-mono">{{ $ot->no_telepon ?? '-' }}</div>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Pekerjaan">
                                 <span class="text-xs text-slate-600">{{ $ot->pekerjaan ?? '-' }}</span>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Siswa Tertaut">
                                 <div class="flex flex-wrap gap-1.5 max-w-xs">
                                     @forelse($ot->siswas as $siswa)
                                         @php
@@ -124,7 +121,7 @@
                                     @endforelse
                                 </div>
                             </td>
-                            <td class="text-right whitespace-nowrap">
+                            <td role="cell" data-record-actions class="text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
                                     <a href="{{ route('admin.orang-tua.show', $ot) }}" class="p-1.5 text-slate-400 hover:text-navy-900 rounded-lg hover:bg-slate-100 transition" title="Lihat Detail">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
@@ -143,8 +140,8 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="5" class="text-center py-12 text-slate-400">
+                        <tr role="row">
+                            <td role="cell" colspan="5" class="text-center py-12 text-slate-400">
                                 Belum ada data akun orang tua yang terdaftar.
                             </td>
                         </tr>

@@ -9,33 +9,30 @@
 <div class="space-y-6 animate-fade-in-up">
 
     {{-- Page Header --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full bg-white px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-navy-800 ring-1 ring-black/5">Manajemen Akun</p>
-            <h1 class="page-title font-display !text-3xl mt-3">Manajemen Akun.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Manajemen Akun</h1>
             <p class="page-subtitle">Kelola seluruh kredensial pengguna sistem SIAKAD (Admin, Guru, dan Siswa).</p>
         </div>
-        <a href="{{ route('admin.user.create') }}" class="group inline-flex items-center gap-3 rounded-full bg-navy-800 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-900">
+        <a href="{{ route('admin.user.create') }}" class="btn-primary">
             Tambah Pengguna
-            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gold-500 text-navy-900 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:bg-gold-400">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
-                </svg>
-            </span>
+            <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
         </a>
     </div>
 
     {{-- Toolbar --}}
-    <form action="{{ route('admin.user.index') }}" method="GET" class="rounded-[2rem] bg-white p-2 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-black/5">
+    <form action="{{ route('admin.user.index') }}" method="GET" class="admin-filter bg-white p-2">
         <div class="flex flex-col gap-3 p-2 lg:flex-row lg:items-center">
             <div class="relative flex-1">
                 <svg class="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
                 </svg>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atau email..."
+                <input type="text" name="search" aria-label="Pencarian" value="{{ request('search') }}" placeholder="Cari nama atau email..."
                     class="w-full rounded-full border-slate-200 bg-slate-50 py-2.5 pl-12 pr-5 text-sm font-medium text-navy-900 placeholder:font-normal placeholder:text-slate-500 focus:border-gold-500 focus:ring-gold-500" />
             </div>
-            <select name="role" class="rounded-full border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-navy-900 focus:border-gold-500 focus:ring-gold-500">
+            <select name="role" aria-label="Peran" class="rounded-full border-slate-200 bg-slate-50 px-5 py-2.5 text-sm font-semibold text-navy-900 focus:border-gold-500 focus:ring-gold-500">
                 <option value="">Semua Hak Akses</option>
                 <option value="admin" {{ request('role') == 'admin' ? 'selected' : '' }}>Admin</option>
                 <option value="guru" {{ request('role') == 'guru' ? 'selected' : '' }}>Guru</option>
@@ -55,23 +52,23 @@
     </form>
 
     {{-- Table Island --}}
-    <div class="overflow-hidden rounded-[2rem] bg-white p-2 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] ring-1 ring-black/5">
-        <div class="overflow-x-auto rounded-[calc(2rem-0.5rem)]">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Nama</th>
-                        <th>Email</th>
-                        <th>Role</th>
-                        <th>Status</th>
-                        <th>Terdaftar</th>
-                        <th class="text-right">Aksi</th>
+    <div class="admin-panel overflow-hidden p-2">
+        <div class="admin-table-scroll overflow-x-auto rounded-[calc(2rem-0.5rem)]" tabindex="0" role="region" aria-label="Tabel data">
+            <table class="data-table admin-record-table" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">Nama</th>
+                        <th scope="col" role="columnheader">Email</th>
+                        <th scope="col" role="columnheader">Role</th>
+                        <th scope="col" role="columnheader">Status</th>
+                        <th scope="col" role="columnheader">Terdaftar</th>
+                        <th scope="col" role="columnheader" class="text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     @forelse($users as $user)
-                        <tr>
-                            <td>
+                        <tr role="row">
+                            <td role="cell" data-label="Nama">
                                 <div class="flex items-center gap-3">
                                     <div class="avatar-placeholder h-9 w-9 rounded-full text-xs">
                                         {{ strtoupper(substr($user->name, 0, 2)) }}
@@ -82,8 +79,8 @@
                                     @endif
                                 </div>
                             </td>
-                            <td class="text-sm text-slate-500">{{ $user->email }}</td>
-                            <td>
+                            <td role="cell" data-label="Email" class="text-sm text-slate-500">{{ $user->email }}</td>
+                            <td role="cell" data-label="Peran">
                                 @if($user->role == 'admin')
                                     <span class="badge badge-gold text-[10px] font-bold uppercase">Admin</span>
                                 @elseif($user->role == 'guru')
@@ -92,15 +89,15 @@
                                     <span class="badge badge-gray text-[10px] font-bold uppercase">Siswa</span>
                                 @endif
                             </td>
-                            <td>
+                            <td role="cell" data-label="Status">
                                 @if($user->is_active)
                                     <span class="badge badge-status-aktif">Aktif</span>
                                 @else
                                     <span class="badge badge-status-tidak-aktif">Nonaktif</span>
                                 @endif
                             </td>
-                            <td class="font-mono text-xs tabular-nums text-slate-500">{{ $user->created_at->format('d/m/Y H:i') }}</td>
-                            <td>
+                            <td role="cell" data-label="Terdaftar" class="font-mono text-xs tabular-nums text-slate-500">{{ $user->created_at->format('d/m/Y H:i') }}</td>
+                            <td role="cell" data-record-actions>
                                 <div class="flex items-center justify-end gap-2 whitespace-nowrap">
                                     @if($user->id !== auth()->id())
                                         <form action="{{ route('admin.user.toggle-aktif', $user) }}" method="POST" class="inline">
@@ -148,8 +145,8 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="6" class="px-6 py-14 text-center">
+                        <tr role="row">
+                            <td role="cell" colspan="6" class="px-6 py-14 text-center">
                                 <p class="text-sm font-semibold text-navy-900">Belum ada data.</p>
                                 <p class="mt-1 text-xs text-slate-500">Belum ada akun pengguna terdaftar yang sesuai kriteria.</p>
                             </td>

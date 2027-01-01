@@ -9,35 +9,32 @@
 <div class="space-y-6 animate-fade-in-up">
 
     {{-- Header --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-white text-navy-800 ring-1 ring-black/5">Data Master</p>
-            <h1 class="page-title font-display !text-3xl mt-3">Mata Pelajaran.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Mata Pelajaran</h1>
             <p class="page-subtitle">Kelola kurikulum mata pelajaran, batas nilai KKM, dan pembobotan nilainya.</p>
         </div>
         <div>
-            <a href="{{ route('admin.mata-pelajaran.create') }}" class="group inline-flex items-center gap-3 rounded-full bg-navy-800 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-900">
+            <a href="{{ route('admin.mata-pelajaran.create') }}" class="btn-primary">
                 Tambah Mapel
-                <span class="flex w-8 h-8 items-center justify-center rounded-full bg-gold-500 text-navy-900">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                    </svg>
-                </span>
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                </svg>
             </a>
         </div>
     </div>
 
     {{-- Toolbar --}}
-    <form method="GET" action="{{ route('admin.mata-pelajaran.index') }}" class="rounded-[2rem] bg-white p-2 ring-1 ring-black/5 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)]">
+    <form method="GET" action="{{ route('admin.mata-pelajaran.index') }}" class="admin-filter bg-white p-2">
         <div class="flex flex-col lg:flex-row gap-3 p-2">
             <div class="relative flex-1">
                 <svg class="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
                 </svg>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari berdasarkan kode atau nama..."
+                <input type="text" name="search" aria-label="Pencarian" value="{{ request('search') }}" placeholder="Cari berdasarkan kode atau nama..."
                     class="w-full rounded-full bg-slate-50 border border-slate-200 pl-12 pr-5 py-2.5 text-sm font-medium text-navy-900 outline-none placeholder:text-slate-500 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] focus:bg-white focus:border-navy-800">
             </div>
-            <select name="status" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none">
+            <select name="status" aria-label="Status" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none">
                 <option value="">Semua Status</option>
                 <option value="aktif" {{ request('status') === 'aktif' ? 'selected' : '' }}>Aktif</option>
                 <option value="nonaktif" {{ request('status') === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
@@ -48,41 +45,41 @@
     </form>
 
     {{-- Table island --}}
-    <div class="rounded-[2rem] bg-white p-2 ring-1 ring-black/5 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)]">
-        <div class="rounded-[calc(2rem-0.5rem)] overflow-x-auto">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>Kode</th>
-                        <th>Nama</th>
-                        <th>KKM</th>
-                        <th>Jam/Minggu</th>
-                        <th>Pengampu</th>
-                        <th>Status</th>
-                        <th class="text-right">Aksi</th>
+    <div class="admin-panel p-2">
+        <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Tabel data">
+            <table class="data-table admin-record-table" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">Kode</th>
+                        <th scope="col" role="columnheader">Nama</th>
+                        <th scope="col" role="columnheader">KKM</th>
+                        <th scope="col" role="columnheader">Jam/Minggu</th>
+                        <th scope="col" role="columnheader">Pengampu</th>
+                        <th scope="col" role="columnheader">Status</th>
+                        <th scope="col" role="columnheader" class="text-right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     @forelse($mapels as $mp)
-                        <tr>
-                            <td>
+                        <tr role="row">
+                            <td role="cell" data-label="Kode">
                                 <span class="badge badge-navy font-mono font-bold">{{ $mp->kode }}</span>
                             </td>
-                            <td class="font-semibold text-navy-900">{{ $mp->nama }}</td>
-                            <td class="tabular-nums font-semibold text-navy-900">{{ $mp->kkm }} <span class="text-slate-500 font-normal">/ 100</span></td>
-                            <td class="tabular-nums font-medium text-navy-900">{{ $mp->jumlah_jam_per_minggu }} <span class="text-slate-500 font-normal">Jam</span></td>
-                            <td>
+                            <td role="cell" data-label="Mata Pelajaran" class="font-semibold text-navy-900">{{ $mp->nama }}</td>
+                            <td role="cell" data-label="KKM" class="tabular-nums font-semibold text-navy-900">{{ $mp->kkm }} <span class="text-slate-500 font-normal">/ 100</span></td>
+                            <td role="cell" data-label="Jam per Minggu" class="tabular-nums font-medium text-navy-900">{{ $mp->jumlah_jam_per_minggu }} <span class="text-slate-500 font-normal">Jam</span></td>
+                            <td role="cell" data-label="Pengampu">
                                 <span class="badge badge-gray font-semibold">{{ $mp->gurus_count }} Guru</span>
                                 <span class="block text-xs text-slate-500 mt-1 tabular-nums">{{ $mp->jadwal_pelajarans_count }} sesi terjadwal</span>
                             </td>
-                            <td>
+                            <td role="cell" data-label="Status">
                                 @if($mp->is_aktif ?? true)
                                     <span class="badge badge-status-aktif">Aktif</span>
                                 @else
                                     <span class="badge badge-status-tidak-aktif">Nonaktif</span>
                                 @endif
                             </td>
-                            <td class="text-right whitespace-nowrap">
+                            <td role="cell" data-record-actions class="text-right whitespace-nowrap">
                                 <span class="inline-flex items-center gap-2">
                                     <a href="{{ route('admin.mata-pelajaran.bobot', $mp) }}" title="Bobot Nilai" class="inline-flex w-9 h-9 items-center justify-center rounded-full bg-slate-100 text-navy-800 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-800 hover:text-white">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
@@ -107,8 +104,8 @@
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="7" class="text-center py-12">
+                        <tr role="row">
+                            <td role="cell" colspan="7" class="text-center py-12">
                                 <p class="font-semibold text-navy-900">Belum ada mata pelajaran terdaftar.</p>
                                 <p class="text-sm text-slate-500 mt-1">Ubah kata kunci atau tambah data baru.</p>
                             </td>

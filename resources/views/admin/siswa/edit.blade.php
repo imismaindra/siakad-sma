@@ -9,9 +9,9 @@
 <div class="max-w-4xl mx-auto space-y-6 animate-fade-in-up">
     
     {{-- Page Header --}}
-    <div class="page-header">
-        <div>
-            <h1 class="page-title font-display">Edit Siswa: {{ $siswa->nama_lengkap }}</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Edit Siswa: {{ $siswa->nama_lengkap }}</h1>
             <p class="page-subtitle">Perbarui data diri siswa, wali murid, status, dan password login.</p>
         </div>
         <div>

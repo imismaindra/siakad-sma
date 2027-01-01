@@ -9,9 +9,9 @@
 <div class="space-y-6 animate-fade-in-up">
     
     {{-- Page Header --}}
-    <div class="page-header flex-col sm:flex-row gap-4 items-start sm:items-center">
-        <div>
-            <h1 class="page-title font-display">Koreksi Absensi Sesi</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Koreksi Absensi Sesi</h1>
             <p class="page-subtitle">Sesi Kelas: <span class="font-bold font-mono text-navy-500">{{ $absensi->kelas->nama_kelas }}</span> | Tanggal: <span class="font-bold text-slate-800">{{ $absensi->tanggal->locale('id')->isoFormat('D MMMM YYYY') }}</span></p>
         </div>
         <div>
@@ -54,7 +54,7 @@
             @csrf
             @method('PUT')
             
-            <div class="table-wrapper">
+            <div class="admin-table-scroll table-wrapper" tabindex="0" role="region" aria-label="Tabel data">
                 <table class="data-table">
                     <thead>
                         <tr>

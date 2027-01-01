@@ -9,9 +9,9 @@
 <div class="space-y-6 animate-fade-in-up">
     
     {{-- Page Header --}}
-    <div class="page-header">
+    <div class="{{ auth()->user()->role === 'admin' ? 'admin-heading' : 'page-header' }}">
         <div>
-            <h1 class="page-title font-display">Profil Saya</h1>
+            <h1 class="{{ auth()->user()->role === 'admin' ? 'admin-heading-title' : 'page-title font-display' }}">Profil Saya</h1>
             <p class="page-subtitle">Ubah pengaturan nama tampilan, password akun, dan tinjau data pribadi Anda.</p>
         </div>
     </div>

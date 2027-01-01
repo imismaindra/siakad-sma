@@ -9,10 +9,9 @@
 <div class="space-y-6 animate-fade-in-up">
 
     {{-- Header --}}
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-white text-navy-800 ring-1 ring-black/5">Akademik</p>
-            <h1 class="page-title font-display !text-3xl mt-3">Rekap Absensi.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Rekap Absensi</h1>
             <p class="page-subtitle">Pantau kehadiran siswa per sesi kelas mata pelajaran dan lakukan penyesuaian jika diperlukan.</p>
         </div>
         <div>
@@ -26,27 +25,27 @@
     </div>
 
     {{-- Toolbar --}}
-    <form method="GET" action="{{ route('admin.absensi.rekap') }}" class="rounded-[2rem] bg-white p-2 ring-1 ring-black/5 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)]">
+    <form method="GET" action="{{ route('admin.absensi.rekap') }}" class="admin-filter bg-white p-2">
         <div class="flex flex-col lg:flex-row gap-3 p-2">
             <div class="relative flex-1">
                 <svg class="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
                 </svg>
-                <input type="text" name="search" value="{{ $search ?? request('search') }}" placeholder="Cari mapel atau guru..."
+                <input type="text" name="search" aria-label="Pencarian" value="{{ $search ?? request('search') }}" placeholder="Cari mapel atau guru..."
                     class="w-full rounded-full bg-slate-50 border border-slate-200 pl-12 pr-5 py-2.5 text-sm font-medium text-navy-900 outline-none placeholder:text-slate-500 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] focus:bg-white focus:border-navy-800">
             </div>
-            <select name="tahun_ajaran_id" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none">
+            <select name="tahun_ajaran_id" aria-label="Tahun ajaran" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none">
                 @foreach($tahunAjarans as $ta)
                     <option value="{{ $ta->id }}" {{ $ta->id == $tahunAjaranId ? 'selected' : '' }}>{{ $ta->nama_lengkap }} {{ $ta->is_aktif ? '(Aktif)' : '' }}</option>
                 @endforeach
             </select>
-            <select name="kelas_id" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none">
+            <select name="kelas_id" aria-label="Kelas" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none">
                 <option value="">Semua Kelas</option>
                 @foreach($kelasList as $k)
                     <option value="{{ $k->id }}" {{ $k->id == $kelasId ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
                 @endforeach
             </select>
-            <select name="mata_pelajaran_id" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none">
+            <select name="mata_pelajaran_id" aria-label="Mata pelajaran" class="rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 text-sm font-semibold text-navy-900 outline-none">
                 <option value="">Semua Mapel</option>
                 @foreach($mapelList as $m)
                     <option value="{{ $m->id }}" {{ $m->id == $mapelId ? 'selected' : '' }}>{{ $m->nama }}</option>
@@ -58,8 +57,8 @@
     </form>
 
     {{-- Table island --}}
-    <div class="rounded-[2rem] bg-white p-2 ring-1 ring-black/5 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)]">
-        <div class="rounded-[calc(2rem-0.5rem)] overflow-x-auto">
+    <div class="admin-panel p-2">
+        <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Tabel data">
             <table class="data-table">
                 <thead>
                     <tr>

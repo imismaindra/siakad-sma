@@ -9,10 +9,9 @@
 <div class="max-w-4xl space-y-6 animate-fade-in-up">
 
     {{-- Header --}}
-    <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full bg-white px-3 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-navy-800 ring-1 ring-black/5">Profil Wali Murid</p>
-            <h1 class="page-title font-display !text-3xl mt-3">{{ $orangTua->nama_lengkap }}</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">{{ $orangTua->nama_lengkap }}</h1>
             <p class="page-subtitle">Informasi profil akun dan daftar siswa yang dipantau.</p>
         </div>
         <div class="flex items-center gap-2">
@@ -28,7 +27,7 @@
     {{-- Detail Card --}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         {{-- Kolom Kiri: Profil Singkat --}}
-        <div class="rounded-[2rem] bg-white p-6 shadow-sm border border-slate-100 space-y-4">
+        <div class="admin-panel bg-white p-6 shadow-sm border border-slate-100 space-y-4">
             <div class="text-center pb-4 border-b border-slate-100">
                 <div class="w-16 h-16 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xl flex items-center justify-center mx-auto mb-3 border border-indigo-100 shadow-sm">
                     {{ strtoupper(substr($orangTua->nama_lengkap, 0, 2)) }}

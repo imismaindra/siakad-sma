@@ -7,9 +7,9 @@
 @section('admin-content')
 <div class="max-w-2xl space-y-6 animate-fade-in-up">
 
-    <div class="page-header">
-        <div>
-            <h1 class="page-title font-display">Atur Role Pengguna</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Atur Role Pengguna</h1>
             <p class="page-subtitle">Tentukan role yang dimiliki pengguna ini. Role menentukan hak akses di seluruh sistem.</p>
         </div>
         <a href="{{ route('admin.user.index') }}" class="btn-secondary">

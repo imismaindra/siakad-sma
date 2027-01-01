@@ -7,31 +7,28 @@
 
 @section('admin-content')
 <div class="space-y-6 animate-fade-in-up">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="inline-flex rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-white text-navy-800 ring-1 ring-black/5">Data Master</p>
-            <h1 class="page-title font-display !text-3xl mt-3">Jurusan.</h1>
+    <div class="admin-heading">
+        <div class="admin-heading-copy">
+            <h1 class="admin-heading-title">Jurusan</h1>
             <p class="page-subtitle">Kelola konsentrasi keahlian yang diselenggarakan di sekolah.</p>
         </div>
         <div>
-            <a href="#tambah" class="group inline-flex items-center gap-3 rounded-full bg-navy-800 py-1.5 pl-5 pr-1.5 text-sm font-semibold text-white transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-900">
+            <a href="#tambah" class="btn-primary">
                 <span>Tambah Jurusan</span>
-                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gold-500 text-navy-900">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                     </svg>
-                </span>
             </a>
         </div>
     </div>
 
-    <form method="GET" action="{{ route('admin.jurusan.index') }}" class="rounded-[2rem] bg-white p-2 ring-1 ring-black/5 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)]">
+    <form method="GET" action="{{ route('admin.jurusan.index') }}" class="admin-filter bg-white p-2">
         <div class="flex flex-col lg:flex-row gap-3 p-2">
             <div class="relative flex-1">
                 <svg class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10 18a8 8 0 110-16 8 8 0 010 16z" />
                 </svg>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari kode atau nama jurusan..." class="w-full rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 pl-11 text-sm text-navy-900 outline-none focus:border-navy-800 focus:ring-4 focus:ring-navy-800/10" />
+                <input type="text" name="search" aria-label="Pencarian" value="{{ request('search') }}" placeholder="Cari kode atau nama jurusan..." class="w-full rounded-full bg-slate-50 border border-slate-200 px-5 py-2.5 pl-11 text-sm text-navy-900 outline-none focus:border-navy-800 focus:ring-4 focus:ring-navy-800/10" />
             </div>
             <button type="submit" class="rounded-full bg-navy-800 text-white text-sm font-semibold px-6 py-2.5 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-navy-900">Terapkan</button>
             <a href="{{ route('admin.jurusan.index') }}" class="rounded-full ring-1 ring-black/5 px-5 py-2.5 text-sm font-semibold text-slate-500 text-center transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-slate-50">Atur Ulang</a>
@@ -40,24 +37,24 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2">
-            <div class="rounded-[2rem] bg-white p-2 ring-1 ring-black/5 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)]">
-                <div class="rounded-[calc(2rem-0.5rem)] overflow-x-auto">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Kode</th>
-                                <th>Nama</th>
-                                <th>Jml Kelas</th>
-                                <th class="text-right">Aksi</th>
+            <div class="admin-panel p-2">
+                <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Tabel data">
+                    <table class="data-table admin-record-table" role="table">
+                        <thead role="rowgroup">
+                            <tr role="row">
+                                <th scope="col" role="columnheader">Kode</th>
+                                <th scope="col" role="columnheader">Nama</th>
+                                <th scope="col" role="columnheader">Jml Kelas</th>
+                                <th scope="col" role="columnheader" class="text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody role="rowgroup">
                             @forelse($jurusans as $j)
-                                <tr>
-                                    <td><span class="badge badge-info font-mono">{{ $j->kode }}</span></td>
-                                    <td class="font-semibold text-navy-900">{{ $j->nama }}</td>
-                                    <td><span class="badge badge-success tabular-nums">{{ $j->kelas_count }} Kelas</span></td>
-                                    <td class="text-right whitespace-nowrap">
+                                <tr role="row">
+                                    <td role="cell" data-label="Kode"><span class="badge badge-info font-mono">{{ $j->kode }}</span></td>
+                                    <td role="cell" data-label="Nama Jurusan" class="font-semibold text-navy-900">{{ $j->nama }}</td>
+                                    <td role="cell" data-label="Jumlah Kelas"><span class="badge badge-success tabular-nums">{{ $j->kelas_count }} Kelas</span></td>
+                                    <td role="cell" data-record-actions class="text-right whitespace-nowrap">
                                         <span class="inline-flex items-center gap-2">
                                             <button onclick="openEditModal({{ $j->id }}, '{{ $j->nama }}', '{{ $j->kode }}')" title="Edit" class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gold-100 text-gold-700 ring-1 ring-gold-200 transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-gold-200">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
@@ -79,7 +76,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" class="text-center py-12"><p class="font-bold text-navy-900">Belum ada data yang cocok.</p><p class="text-sm text-slate-500 mt-1">Ubah kata kunci atau atur ulang filter.</p></td></tr>
+                                <tr role="row"><td role="cell" colspan="4" class="text-center py-12"><p class="font-bold text-navy-900">Belum ada data yang cocok.</p><p class="text-sm text-slate-500 mt-1">Ubah kata kunci atau atur ulang filter.</p></td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -90,7 +87,7 @@
             </div>
         </div>
 
-        <div id="tambah" class="rounded-[2rem] bg-white p-2 ring-1 ring-black/5 shadow-[0_24px_60px_-30px_rgba(15,37,87,0.3)] h-fit lg:sticky lg:top-20 scroll-mt-24">
+        <div id="tambah" class="admin-panel p-2 h-fit lg:sticky lg:top-20 scroll-mt-24">
             <div class="rounded-[calc(2rem-0.5rem)] bg-slate-50 px-6 py-5">
                 <p class="inline-flex rounded-full px-3 py-1 text-[10px] uppercase tracking-[0.2em] font-medium bg-white text-navy-800 ring-1 ring-black/5">Form Baru</p>
                 <h3 class="font-display text-xl text-navy-900 mt-2">Tambah Jurusan.</h3>

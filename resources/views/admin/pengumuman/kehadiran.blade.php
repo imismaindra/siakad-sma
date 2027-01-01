@@ -27,7 +27,7 @@
                 <h2 id="daftar-penerima">Daftar penerima</h2>
                 <p>{{ $ditutup ? 'Tanpa tanggapan sampai batas konfirmasi dihitung tidak hadir.' : 'Daftar ini diperbarui saat penerima menyimpan tanggapan.' }}</p>
             </div>
-            <form action="{{ route('admin.pengumuman.kehadiran', $pengumuman) }}" method="GET" class="flex flex-wrap items-center gap-2">
+            <form action="{{ route('admin.pengumuman.kehadiran', $pengumuman) }}" method="GET" class="admin-filter flex flex-wrap items-center gap-2">
                 <label for="status" class="sr-only">Status kehadiran</label>
                 <select id="status" name="status" class="form-select w-auto! max-w-full">
                     <option value="">Semua status</option>
