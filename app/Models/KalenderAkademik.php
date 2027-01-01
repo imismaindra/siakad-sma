@@ -118,6 +118,7 @@ class KalenderAkademik extends Model
             'ujian' => 'Ujian / Asesmen',
             'rapor' => 'Pembagian Rapor',
             'kegiatan' => 'Kegiatan Sekolah',
+            'pengumuman' => 'Pengumuman',
             default => 'Agenda Khusus',
         };
     }
@@ -129,6 +130,7 @@ class KalenderAkademik extends Model
             'ujian' => 'bg-amber-50 text-amber-800 border-amber-200 ring-amber-500/20',
             'rapor' => 'bg-purple-50 text-purple-700 border-purple-200 ring-purple-500/20',
             'kegiatan' => 'bg-blue-50 text-blue-700 border-blue-200 ring-blue-500/20',
+            'pengumuman' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
             default => 'bg-slate-100 text-slate-700 border-slate-200 ring-slate-500/20',
         };
     }
@@ -140,6 +142,7 @@ class KalenderAkademik extends Model
             'ujian' => 'bg-amber-500',
             'rapor' => 'bg-purple-500',
             'kegiatan' => 'bg-blue-500',
+            'pengumuman' => 'bg-emerald-500',
             default => 'bg-slate-500',
         };
     }

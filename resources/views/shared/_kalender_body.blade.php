@@ -37,7 +37,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
             </a>
 
-            <a href="?bulan={{ now()->month }}&tahun={{ now()->year }}&kategori={{ $kategori }}&mode={{ $viewMode }}"
+            <a href="?bulan={{ $hariIni->month }}&tahun={{ $hariIni->year }}&kategori={{ $kategori }}&mode={{ $viewMode }}"
                 class="text-xs font-semibold text-slate-600 hover:text-navy-900 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 transition-colors">
                 Bulan Ini
             </a>
@@ -45,7 +45,7 @@
 
         {{-- Category Filter Pills & Mode Switcher --}}
         <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1 rounded-full bg-slate-100 p-1 border border-slate-200 text-xs font-medium">
+            <div class="flex flex-wrap items-center gap-1 rounded-full bg-slate-100 p-1 border border-slate-200 text-xs font-medium">
                 <a href="?bulan={{ $bulan }}&tahun={{ $tahun }}&kategori=&mode={{ $viewMode }}"
                     class="px-3 py-1 rounded-full transition-colors {{ empty($kategori) ? 'bg-white font-bold text-navy-900 shadow-sm' : 'text-slate-600 hover:text-navy-900' }}">Semua</a>
                 <a href="?bulan={{ $bulan }}&tahun={{ $tahun }}&kategori=libur&mode={{ $viewMode }}"
@@ -54,6 +54,8 @@
                     class="px-3 py-1 rounded-full transition-colors {{ $kategori === 'ujian' ? 'bg-amber-50 font-bold text-amber-700 shadow-sm' : 'text-slate-600 hover:text-navy-900' }}">Ujian</a>
                 <a href="?bulan={{ $bulan }}&tahun={{ $tahun }}&kategori=kegiatan&mode={{ $viewMode }}"
                     class="px-3 py-1 rounded-full transition-colors {{ $kategori === 'kegiatan' ? 'bg-blue-50 font-bold text-blue-700 shadow-sm' : 'text-slate-600 hover:text-navy-900' }}">Kegiatan</a>
+                <a href="?bulan={{ $bulan }}&tahun={{ $tahun }}&kategori=pengumuman&mode={{ $viewMode }}"
+                    class="px-3 py-1 rounded-full transition-colors {{ $kategori === 'pengumuman' ? 'bg-emerald-50 font-bold text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-navy-900' }}">Pengumuman</a>
             </div>
 
             {{-- Mode Switcher --}}
@@ -107,15 +109,7 @@
                         {{-- Event Badges on this day --}}
                         <div class="space-y-1 my-1 flex-1 overflow-y-auto max-h-[75px] scrollbar-none">
                             @foreach($day['events'] as $ev)
-                                <button type="button" @click="showDetail({{ \Illuminate\Support\Js::from($ev) }})"
-                                    class="w-full text-left px-2 py-1 rounded text-[11px] font-medium truncate block cursor-pointer transition-transform hover:scale-[1.02] border {{ $ev->badge_class }}"
-                                    title="{{ $ev->judul }} ({{ $ev->waktu_formatted }})">
-                                    <span class="inline-block w-1.5 h-1.5 rounded-full mr-1 {{ $ev->dot_color_class }}"></span>
-                                    {{ $ev->judul }}
-                                    @if($ev->dokumen)
-                                        <span class="ml-1 text-[10px]">📎</span>
-                                    @endif
-                                </button>
+                                @include('shared._kalender_event')
                             @endforeach
                         </div>
 
@@ -176,7 +170,9 @@
                                 @endif
                             </td>
                             <td>
-                                @if($ev->is_libur)
+                                @if($ev->pengumuman_url)
+                                    <a href="{{ $ev->pengumuman_url }}" class="text-xs font-semibold text-emerald-700 hover:underline">Buka pengumuman</a>
+                                @elseif($ev->is_libur)
                                     <span class="text-xs font-medium text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">Libur Sekolah</span>
                                 @else
                                     <span class="text-xs text-slate-500">Kegiatan Terjadwal</span>

@@ -160,7 +160,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
             </a>
 
-            <a href="{{ route('admin.kalender.index', ['bulan' => now()->month, 'tahun' => now()->year, 'kategori' => $kategori, 'mode' => $viewMode]) }}"
+            <a href="{{ route('admin.kalender.index', ['bulan' => $hariIni->month, 'tahun' => $hariIni->year, 'kategori' => $kategori, 'mode' => $viewMode]) }}"
                 class="text-xs font-semibold text-slate-600 hover:text-navy-900 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 transition-colors">
                 Hari Ini
             </a>
@@ -168,7 +168,7 @@
 
         {{-- Category Filter Pills & Mode Switcher --}}
         <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1 rounded-full bg-slate-100 p-1 border border-slate-200 text-xs font-medium">
+            <div class="flex flex-wrap items-center gap-1 rounded-full bg-slate-100 p-1 border border-slate-200 text-xs font-medium">
                 <a href="{{ route('admin.kalender.index', ['bulan' => $bulan, 'tahun' => $tahun, 'kategori' => '', 'mode' => $viewMode]) }}"
                     class="px-3 py-1 rounded-full transition-colors {{ empty($kategori) ? 'bg-white font-bold text-navy-900 shadow-sm' : 'text-slate-600 hover:text-navy-900' }}">Semua</a>
                 <a href="{{ route('admin.kalender.index', ['bulan' => $bulan, 'tahun' => $tahun, 'kategori' => 'libur', 'mode' => $viewMode]) }}"
@@ -177,6 +177,8 @@
                     class="px-3 py-1 rounded-full transition-colors {{ $kategori === 'ujian' ? 'bg-amber-50 font-bold text-amber-700 shadow-sm' : 'text-slate-600 hover:text-navy-900' }}">Ujian</a>
                 <a href="{{ route('admin.kalender.index', ['bulan' => $bulan, 'tahun' => $tahun, 'kategori' => 'kegiatan', 'mode' => $viewMode]) }}"
                     class="px-3 py-1 rounded-full transition-colors {{ $kategori === 'kegiatan' ? 'bg-blue-50 font-bold text-blue-700 shadow-sm' : 'text-slate-600 hover:text-navy-900' }}">Kegiatan</a>
+                <a href="{{ route('admin.kalender.index', ['bulan' => $bulan, 'tahun' => $tahun, 'kategori' => 'pengumuman', 'mode' => $viewMode]) }}"
+                    class="px-3 py-1 rounded-full transition-colors {{ $kategori === 'pengumuman' ? 'bg-emerald-50 font-bold text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-navy-900' }}">Pengumuman</a>
             </div>
 
             {{-- Mode Switcher --}}
@@ -230,15 +232,7 @@
                         {{-- Event Badges on this day --}}
                         <div class="space-y-1 my-1 flex-1 overflow-y-auto max-h-[75px] scrollbar-none">
                             @foreach($day['events'] as $ev)
-                                <button type="button" @click="showDetail({{ \Illuminate\Support\Js::from($ev) }})"
-                                    class="w-full text-left px-2 py-1 rounded text-[11px] font-medium truncate block cursor-pointer transition-transform hover:scale-[1.02] border {{ $ev->badge_class }}"
-                                    title="{{ $ev->judul }} ({{ $ev->waktu_formatted }})">
-                                    <span class="inline-block w-1.5 h-1.5 rounded-full mr-1 {{ $ev->dot_color_class }}"></span>
-                                    {{ $ev->judul }}
-                                    @if($ev->dokumen)
-                                        <span class="ml-1 text-[10px]">📎</span>
-                                    @endif
-                                </button>
+                                @include('shared._kalender_event')
                             @endforeach
                         </div>
 
@@ -318,16 +312,20 @@
                             </td>
                             <td class="text-right">
                                 <div class="inline-flex items-center gap-1.5">
-                                    <button type="button" @click="openEdit({{ \Illuminate\Support\Js::from($ev) }})" class="p-1.5 text-slate-600 hover:text-navy-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer" title="Edit Agenda">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
-                                    </button>
-                                    <form action="{{ route('admin.kalender.destroy', $ev) }}" method="POST" onsubmit="return confirm('Hapus agenda kalender ini?');" class="inline-block">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer" title="Hapus Agenda">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                    @if($ev->pengumuman_url)
+                                        <a href="{{ $ev->pengumuman_url }}" class="text-xs font-semibold text-emerald-700 hover:underline">Edit pengumuman</a>
+                                    @else
+                                        <button type="button" @click="openEdit({{ \Illuminate\Support\Js::from($ev) }})" class="p-1.5 text-slate-600 hover:text-navy-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer" title="Edit Agenda">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
                                         </button>
-                                    </form>
+                                        <form action="{{ route('admin.kalender.destroy', $ev) }}" method="POST" onsubmit="return confirm('Hapus agenda kalender ini?');" class="inline-block">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer" title="Hapus Agenda">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

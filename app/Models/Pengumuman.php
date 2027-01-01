@@ -64,6 +64,11 @@ class Pengumuman extends Model
         return $query->where('is_aktif', true)->whereNotNull('published_at');
     }
 
+    public function scopeAcaraTerbit(Builder $query): Builder
+    {
+        return $query->whereNotNull('acara_pada')->where('published_at', '<=', now());
+    }
+
     public function scopeFilterPencarian(Builder $query, ?string $search): Builder
     {
         if (! $search) {
