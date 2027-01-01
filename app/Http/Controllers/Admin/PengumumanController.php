@@ -8,6 +8,7 @@ use App\Models\Kelas;
 use App\Models\Pengumuman;
 use App\Services\Notification\NotificationDispatcherService;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -131,6 +132,10 @@ class PengumumanController extends Controller
                 $publishedAt = $isAktif ? ($pengumuman->published_at ?? now()) : $pengumuman->published_at;
                 [$acara, $batas] = $this->jadwalKonfirmasi($validated, $publishedAt, $pengumuman);
 
+                if ($publish) {
+                    $this->pastikanKonfirmasiMasihTerbuka($batas);
+                }
+
                 if ($request->boolean('hapus_gambar') || $request->hasFile('gambar')) {
                     $lama['public'][] = $pengumuman->gambar;
                     $pengumuman->gambar = null;
@@ -203,7 +208,7 @@ class PengumumanController extends Controller
         return [$pengumuman, $publish];
     }
 
-    private function jadwalKonfirmasi(array $validated, mixed $publishedAt, Pengumuman $pengumuman): array
+    private function jadwalKonfirmasi(array $validated, ?CarbonInterface $publishedAt, Pengumuman $pengumuman): array
     {
         if (! array_key_exists('acara_pada', $validated)) {
             return [$pengumuman->acara_pada, $pengumuman->batas_respons_pada];
@@ -214,6 +219,11 @@ class PengumumanController extends Controller
         }
 
         $acara = CarbonImmutable::parse($validated['acara_pada'], 'Asia/Jakarta')->utc();
+        // Form menampilkan waktu acara hingga menit.
+        if ($pengumuman->acara_pada?->copy()->startOfMinute()->equalTo($acara)) {
+            return [$pengumuman->acara_pada, $pengumuman->batas_respons_pada];
+        }
+
         $batas = $acara->subDay();
 
         $awal = $publishedAt ? CarbonImmutable::parse($publishedAt) : now();
@@ -222,6 +232,15 @@ class PengumumanController extends Controller
         }
 
         return [$acara, $batas];
+    }
+
+    private function pastikanKonfirmasiMasihTerbuka(?CarbonInterface $batas): void
+    {
+        if ($batas?->lte(now())) {
+            throw ValidationException::withMessages([
+                'acara_pada' => 'Batas konfirmasi sudah lewat. Ubah waktu acara sebelum menayangkan pengumuman.',
+            ]);
+        }
     }
 
     public function kehadiran(Request $request, Pengumuman $pengumuman)
@@ -295,14 +314,21 @@ class PengumumanController extends Controller
      */
     public function toggleAktif(Request $request, Pengumuman $pengumuman)
     {
-        $newStatus = ! $pengumuman->is_aktif;
-        $publishedAt = $newStatus ? ($pengumuman->published_at ?? now()) : $pengumuman->published_at;
+        $pengumuman = DB::transaction(function () use ($pengumuman) {
+            $pengumuman = Pengumuman::query()->lockForUpdate()->findOrFail($pengumuman->id);
+            $newStatus = ! $pengumuman->is_aktif;
+            if ($newStatus) {
+                $this->pastikanKonfirmasiMasihTerbuka($pengumuman->batas_respons_pada);
+            }
 
-        $pengumuman->update([
-            'is_aktif' => $newStatus,
-            'published_at' => $publishedAt,
-        ]);
+            $pengumuman->update([
+                'is_aktif' => $newStatus,
+                'published_at' => $newStatus ? ($pengumuman->published_at ?? now()) : $pengumuman->published_at,
+            ]);
 
+            return $pengumuman;
+        });
+        $newStatus = $pengumuman->is_aktif;
         $msg = $newStatus ? "Pengumuman '{$pengumuman->judul}' berhasil diaktifkan." : "Pengumuman '{$pengumuman->judul}' dinonaktifkan.";
 
         if ($newStatus) {

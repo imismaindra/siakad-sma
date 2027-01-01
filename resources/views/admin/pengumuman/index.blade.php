@@ -7,6 +7,9 @@
 
 @section('admin-content')
 <div class="space-y-6 animate-fade-in-up">
+    @error('acara_pada')
+        <p class="flash-error" role="alert">{{ $message }}</p>
+    @enderror
 
     {{-- Page Header --}}
     <div class="flex flex-wrap items-end justify-between gap-4">
@@ -183,9 +186,11 @@
                                 <div x-data="{
                                     active: {{ $p->is_aktif ? 'true' : 'false' }},
                                     loading: false,
+                                    errorMessage: '',
                                     async toggle() {
                                         if (this.loading) return;
                                         this.loading = true;
+                                        this.errorMessage = '';
                                         const prev = this.active;
                                         this.active = !this.active;
                                         try {
@@ -200,14 +205,18 @@
                                             const data = await response.json();
                                             if (!response.ok || !data.success) {
                                                 this.active = prev;
+                                                this.errorMessage = data.errors?.acara_pada?.[0] || 'Status tayang gagal diubah.';
+                                            } else {
+                                                this.active = data.is_aktif;
                                             }
                                         } catch (e) {
                                             this.active = prev;
+                                            this.errorMessage = 'Status tayang gagal diubah. Coba lagi.';
                                         } finally {
                                             this.loading = false;
                                         }
                                     }
-                                }" class="flex items-center gap-2">
+                                }" class="flex flex-wrap items-center gap-2">
                                     <button type="button" @click="toggle()" :disabled="loading"
                                         class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-navy-600 focus:ring-offset-2"
                                         :class="active ? 'bg-emerald-600' : 'bg-slate-300'"
@@ -220,6 +229,7 @@
                                     <span class="text-xs font-semibold select-none min-w-[55px]" 
                                         :class="active ? 'text-emerald-700' : 'text-slate-400'" 
                                         x-text="active ? 'Aktif' : 'Draf'"></span>
+                                    <p x-cloak x-show="errorMessage" x-text="errorMessage" role="alert" class="w-full text-xs text-rose-700"></p>
                                 </div>
                             </td>
                             <td class="text-right">

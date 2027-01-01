@@ -191,6 +191,75 @@ class PengumumanLampiranDanKehadiranTest extends TestCase
         $this->assertTrue($pengumuman->konfirmasiDibuka());
     }
 
+    public function test_expired_draft_stays_inactive_until_event_is_rescheduled(): void
+    {
+        $admin = $this->akun('admin');
+        $guru = $this->akun('guru');
+        $data = [
+            'judul' => 'Draf rapat',
+            'konten' => 'Konfirmasi kehadiran.',
+            'target' => 'guru',
+            'acara_pada' => '2027-01-12T09:00',
+            'is_aktif' => 0,
+        ];
+
+        $this->actingAs($admin)->post(route('admin.pengumuman.store'), $data)
+            ->assertRedirect(route('admin.pengumuman.index'));
+        $draf = Pengumuman::where('judul', $data['judul'])->sole();
+        $this->travelTo($draf->batas_respons_pada);
+
+        $toggle = route('admin.pengumuman.toggle-aktif', $draf);
+        $edit = route('admin.pengumuman.edit', $draf);
+        $update = route('admin.pengumuman.update', $draf);
+
+        $this->patchJson($toggle)->assertUnprocessable()->assertJsonValidationErrors('acara_pada');
+        $this->from($edit)->put($update, array_replace($data, ['is_aktif' => 1]))
+            ->assertRedirect($edit)->assertSessionHasErrors('acara_pada');
+        $this->assertFalse($draf->fresh()->is_aktif);
+        $this->assertNull($draf->fresh()->published_at);
+        Notification::assertNothingSent();
+
+        $this->put($update, array_replace($data, ['acara_pada' => '2027-01-13T09:00']))
+            ->assertRedirect(route('admin.pengumuman.index'))->assertSessionHasNoErrors();
+        $this->patchJson($toggle)->assertOk()->assertJsonPath('is_aktif', true);
+        $this->assertTrue($draf->fresh()->konfirmasiDibuka());
+        Notification::assertSentTo($guru, PengumumanBaruNotification::class);
+    }
+
+    public function test_edit_keeps_legacy_deadline_when_event_time_is_unchanged(): void
+    {
+        $admin = $this->akun('admin');
+        $pengumuman = Pengumuman::create([
+            'user_id' => $admin->id,
+            'judul' => 'Rapat lama',
+            'konten' => 'Konfirmasi kehadiran.',
+            'target' => 'guru',
+            'is_aktif' => true,
+            'published_at' => now(),
+            'acara_pada' => '2027-01-12 02:00:35',
+            'batas_respons_pada' => '2027-01-12 01:00:00',
+        ]);
+        $this->travelTo(now()->addDay()->addHours(9));
+        $data = [
+            'judul' => 'Judul rapat diperbaiki',
+            'konten' => $pengumuman->konten,
+            'target' => $pengumuman->target,
+            'acara_pada' => '2027-01-12T09:00',
+        ];
+        $update = route('admin.pengumuman.update', $pengumuman);
+
+        $this->actingAs($admin)->put($update, $data)->assertRedirect(route('admin.pengumuman.index'));
+        $pengumuman->refresh();
+        $this->assertSame($data['judul'], $pengumuman->judul);
+        $this->assertSame('2027-01-12 02:00:35', $pengumuman->acara_pada->toDateTimeString());
+        $this->assertSame('2027-01-12 01:00:00', $pengumuman->batas_respons_pada->toDateTimeString());
+        $this->assertTrue($pengumuman->konfirmasiDibuka());
+
+        $this->put($update, array_replace($data, ['acara_pada' => '2027-01-13T09:00']))
+            ->assertRedirect(route('admin.pengumuman.index'))->assertSessionHasNoErrors();
+        $this->assertSame('2027-01-12 02:00:00', $pengumuman->fresh()->batas_respons_pada->toDateTimeString());
+    }
+
     private function akun(string $role, ?string $name = null): User
     {
         $user = User::factory()->create(array_filter(['role' => $role, 'name' => $name, 'is_active' => true]));
